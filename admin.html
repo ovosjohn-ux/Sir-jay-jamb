@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sir Jay JAMB Services | Admin Panel</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --navy: #0b142c;
+      --blue: #1e3a8a;
+      --blue-light: #2563eb;
+      --gold: #fbbf24;
+      --gold-dark: #f59e0b;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --bg: #f1f5f9;
+      --white: #ffffff;
+      --card-bg: #ffffff;
+      --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+      --radius: 16px;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* Layout */
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--navy);
+      color: white;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar .brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: -0.3px;
+      margin-bottom: 40px;
+      padding-left: 8px;
+    }
+
+    .sidebar .brand span {
+      color: var(--gold);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .sidebar-nav a i {
+      width: 20px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+    }
+
+    .sidebar-nav a.active {
+      background: var(--blue-light);
+      color: white;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .sidebar-footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    /* Main content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 32px 40px;
+      max-width: calc(100% - 280px);
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--navy);
+    }
+
+    .top-bar .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 8px 20px;
+      border-radius: 40px;
+      box-shadow: var(--shadow);
+    }
+
+    .user-info i {
+      font-size: 1.2rem;
+      color: var(--blue);
+    }
+
+    /* Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid #eef2f6;
+    }
+
+    .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .stat-info h3 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .stat-info p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Card panel */
+    .panel {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid #eef2f6;
+      margin-bottom: 28px;
+    }
+
+    .panel h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .panel .panel-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    /* Form elements */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #d1d9e6;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: white;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--blue-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-group textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .form-group small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 40px;
+      padding: 12px 28px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1a2f6e;
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #0b142c;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #d1d9e6;
+      color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 0.8rem;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--navy);
+      border-bottom: 2px solid #eef2f6;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-info {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 40px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--success);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--navy);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast i {
+      color: var(--success);
+      font-size: 1.2rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: white;
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 520px;
+      width: 90%;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: var(--navy);
+    }
+
+    .modal .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    /* Section visibility */
+    .admin-section {
+      display: none;
+    }
+
+    .admin-section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile menu toggle */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 0;
+      font-size: 1.5rem;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 24px 20px;
+      }
+
+      .mobile-menu-btn {
+        display: block;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .top-bar h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      .modal {
+        padding: 24px;
+      }
+    }
+
+    /* Helper */
+    .text-muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 16px; }
+    .mt-3 { margin-top: 24px; }
+    .mb-1 { margin-bottom: 8px; }
+    .mb-2 { margin-bottom: 16px; }
+    .flex { display: flex; }
+    .gap-1 { gap: 8px; }
+    .gap-2 { gap: 16px; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-wrap { flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">SIR JAY <span>ADMIN</span></div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-link active" data-section="dashboard">
+          <i class="fas fa-chart-pie"></i> Dashboard
+        </a>
+        <a href="#" class="nav-link" data-section="general">
+          <i class="fas fa-cog"></i> General Settings
+        </a>
+        <a href="#" class="nav-link" data-section="tutorials">
+          <i class="fas fa-graduation-cap"></i> Tutorials & Pricing
+        </a>
+        <a href="#" class="nav-link" data-section="payments">
+          <i class="fas fa-credit-card"></i> Payment Settings
+        </a>
+        <a href="#" class="nav-link" data-section="contact">
+          <i class="fas fa-address-book"></i> Contact Details
+        </a>
+        <a href="#" class="nav-link" data-section="content">
+          <i class="fas fa-edit"></i> Content & FAQs
+        </a>
+        <a href="#" class="nav-link" data-section="enquiries">
+          <i class="fas fa-inbox"></i> Enquiries
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <p>Logged in as <strong>Admin</strong></p>
+        <p style="margin-top: 6px;"><a href="index.html" target="_blank"><i class="fas fa-external-link-alt"></i> View Website</a></p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- Top bar -->
+      <div class="top-bar">
+        <div class="flex items-center gap-2">
+          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span>Admin</span>
+        </div>
+      </div>
+
+      <!-- ==================== DASHBOARD SECTION ==================== -->
+      <div class="admin-section active" id="section-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <h3 id="statEnquiries">12</h3>
+              <p>Total Enquiries</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="stat-info">
+              <h3 id="statRevenue">₦36,000</h3>
+              <p>Revenue (Demo)</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-info">
+              <h3 id="statStudents">8</h3>
+              <p>Active Students</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+              <h3>3</h3>
+              <p>Pending Payments</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Quick Overview</h2>
+          <p class="panel-desc">Welcome to your admin panel. Here you can manage all aspects of the Sir Jay JAMB Services website.</p>
+          <div class="form-row">
+            <div>
+              <h4 style="margin-bottom: 12px; font-size: 1rem;">Recent Enquiries</h4>
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>Service</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>John Doe</td><td>Private Tutorials</td><td><span class="badge badge-warning">Pending</span></td></tr>
+                  <tr><td>Jane Smith</td><td>JAMB Assistance</td><td><span class="badge badge-success">Replied</span></td></tr>
+                  <tr><td>Mike Johnson</td><td>CBT Practice</td><td><span class="badge badge-info">New</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h4 style="margin-bottom: 12px; font-size: 1rem;">System Status</h4>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
+                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Paystack Integration</span>
+                  <span class="badge badge-success">Active</span>
+                </div>
+                <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
+                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> WhatsApp Integration</span>
+                  <span class="badge badge-success">Active</span>
+                </div>
+                <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
+                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Website Online</span>
+                  <span class="badge badge-success">Live</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== GENERAL SETTINGS SECTION ==================== -->
+      <div class="admin-section" id="section-general">
+        <div class="panel">
+          <h2>General Settings</h2>
+          <p class="panel-desc">Control the core settings of your website.</p>
+          <form id="generalForm" onsubmit="saveSettings(event, 'general')">
+            <div class="form-group">
+              <label>Website Title</label>
+              <input type="text" id="siteTitle" value="Sir Jay JAMB Services" placeholder="Website title">
+              <small>Appears in browser tab and header.</small>
+            </div>
+            <div class="form-group">
+              <label>Hero Headline</label>
+              <input type="text" id="heroHeadline" value="Your admission journey starts with the right preparation." placeholder="Hero headline">
+            </div>
+            <div class="form-group">
+              <label>Hero Subtext</label>
+              <textarea id="heroSubtext" placeholder="Hero subtext">Get structured JAMB tutorials, practice questions, and guidance from Sir Jay. Learn consistently, test your knowledge, and prepare with confidence — now with seamless Paystack payments.</textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Promo Price (₦)</label>
+                <input type="number" id="promoPrice" value="3000" placeholder="3000">
+              </div>
+              <div class="form-group">
+                <label>Show Promo Badge?</label>
+                <select id="showPromo">
+                  <option value="yes" selected>Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Settings</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== TUTORIALS SECTION ==================== -->
+      <div class="admin-section" id="section-tutorials">
+        <div class="panel">
+          <h2>Tutorials & Pricing</h2>
+          <p class="panel-desc">Manage your tutorial packages, prices, and features.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Private Tutorial Access</strong></td>
+                  <td>₦3,000</td>
+                  <td><span class="badge badge-success">Active</span></td>
+                  <td><button class="btn btn-sm btn-outline" onclick="editPackage('Private Tutorial Access')">Edit</button></td>
+                </tr>
+                <tr>
+                  <td><strong>CBT Practice & Mock Tests</strong></td>
+                  <td>Included</td>
+                  <td><span class="badge badge-success">Active</span></td>
+                  <td><button class="btn btn-sm btn-outline" onclick="editPackage('CBT Practice')">Edit</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Focused Learning Support</strong></td>
+                  <td>Enquire</td>
+                  <td><span class="badge badge-warning">Enquiry</span></td>
+                  <td><button class="btn btn-sm btn-outline" onclick="editPackage('Focused Support')">Edit</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-3">
+            <h3 style="font-size: 1.1rem; margin-bottom: 12px;">Add New Package</h3>
+            <form onsubmit="addPackage(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Package Name</label>
+                  <input type="text" id="newPkgName" placeholder="e.g. Weekend Crash Course" required>
+                </div>
+                <div class="form-group">
+                  <label>Price (₦)</label>
+                  <input type="number" id="newPkgPrice" placeholder="5000" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="newPkgDesc" placeholder="Short description of the package"></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold"><i class="fas fa-plus"></i> Add Package</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAYMENTS SECTION ==================== -->
+      <div class="admin-section" id="section-payments">
+        <div class="panel">
+          <h2>Payment Settings</h2>
+          <p class="panel-desc">Configure your Paystack integration and payment options.</p>
+          <form id="paymentForm" onsubmit="saveSettings(event, 'payment')">
+            <div class="form-group">
+              <label>Paystack Public Key</label>
+              <input type="text" id="paystackPublicKey" value="pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" placeholder="pk_test_...">
+              <small>Get this from your Paystack dashboard. Use test key for testing.</small>
+            </div>
+            <div class="form-group">
+              <label>Paystack Secret Key</label>
+              <input type="password" id="paystackSecretKey" value="sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" placeholder="sk_test_...">
+              <small>Keep this secret. Never expose in client-side code.</small>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Currency</label>
+                <select id="currency">
+                  <option value="NGN" selected>NGN (Nigerian Naira)</option>
+                  <option value="USD">USD (US Dollar)</option>
+                  <option value="GHS">GHS (Ghanaian Cedi)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Enable Payments?</label>
+                <select id="enablePayments">
+                  <option value="yes" selected>Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Payment Settings</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== CONTACT SECTION ==================== -->
+      <div class="admin-section" id="section-contact">
+        <div class="panel">
+          <h2>Contact Details</h2>
+          <p class="panel-desc">Update how students can reach you.</p>
+          <form id="contactForm" onsubmit="saveSettings(event, 'contact')">
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="text" id="whatsappNumber" value="2348000000000" placeholder="2348012345678">
+              <small>International format without + or spaces. Example: 2348012345678</small>
+            </div>
+            <div class="form-group">
+              <label>Display Phone Number</label>
+              <input type="text" id="displayPhone" value="+234 800 000 0000" placeholder="+234 800 000 0000">
+            </div>
+            <div class="form-group">
+              <label>Support Email</label>
+              <input type="email" id="supportEmail" value="support@sirjayjamb.com" placeholder="support@example.com">
+            </div>
+            <div class="form-group">
+              <label>Physical Address (optional)</label>
+              <input type="text" id="address" value="Lagos, Nigeria" placeholder="City, State">
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Contact Details</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== CONTENT SECTION ==================== -->
+      <div class="admin-section" id="section-content">
+        <div class="panel">
+          <h2>Content & FAQs</h2>
+          <p class="panel-desc">Manage the text content on your website.</p>
+          <form id="contentForm" onsubmit="saveSettings(event, 'content')">
+            <div class="form-group">
+              <label>FAQ 1 - Question</label>
+              <input type="text" value="How do I get access to the private tutorials?" placeholder="Question">
+            </div>
+            <div class="form-group">
+              <label>FAQ 1 - Answer</label>
+              <textarea placeholder="Answer">Send an enquiry, confirm the current package and payment instructions, then receive access after payment is verified. You can also pay directly via Paystack on this page.</textarea>
+            </div>
+            <div class="form-group">
+              <label>FAQ 2 - Question</label>
+              <input type="text" value="Will I get access immediately after paying?" placeholder="Question">
+            </div>
+            <div class="form-group">
+              <label>FAQ 2 - Answer</label>
+              <textarea placeholder="Answer">Access is granted after the administrator confirms your payment. We are working to automate this step through Paystack's payment verification system.</textarea>
+            </div>
+            <div class="form-group">
+              <label>About Text</label>
+              <textarea placeholder="About text">Sir Jay JAMB Services provides focused tutorial and guidance for JAMB candidates. Prepare smart. Practise consistently. Move closer to your admission goal.</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Content</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== ENQUIRIES SECTION ==================== -->
+      <div class="admin-section" id="section-enquiries">
+        <div class="panel">
+          <h2>Student Enquiries</h2>
+          <p class="panel-desc">View and manage enquiries from students.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Service</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-01-15</td>
+                  <td>John Doe</td>
+                  <td>08012345678</td>
+                  <td>Private Tutorials</td>
+                  <td><span class="badge badge-warning">Pending</span></td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" onclick="markReplied(this)">Mark Replied</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>2026-01-14</td>
+                  <td>Jane Smith</td>
+                  <td>08098765432</td>
+                  <td>JAMB Assistance</td>
+                  <td><span class="badge badge-success">Replied</span></td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" onclick="markReplied(this)">Mark Replied</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>2026-01-13</td>
+                  <td>Mike Johnson</td>
+                  <td>08055555555</td>
+                  <td>CBT Practice</td>
+                  <td><span class="badge badge-info">New</span></td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" onclick="markReplied(this)">Mark Replied</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Settings saved successfully!</span>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <h3 id="modalTitle">Confirm Action</h3>
+      <p id="modalMessage">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="modalConfirmBtn" onclick="confirmModalAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== SECTION NAVIGATION ====================
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('.admin-section');
+    const pageTitle = document.getElementById('pageTitle');
+
+    const sectionTitles = {
+      dashboard: 'Dashboard',
+      general: 'General Settings',
+      tutorials: 'Tutorials & Pricing',
+      payments: 'Payment Settings',
+      contact: 'Contact Details',
+      content: 'Content & FAQs',
+      enquiries: 'Student Enquiries'
+    };
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = link.dataset.section;
+
+        // Update active nav
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+
+        // Show section
+        sections.forEach(s => s.classList.remove('active'));
+        document.getElementById(`section-${sectionId}`).classList.add('active');
+
+        // Update page title
+        pageTitle.textContent = sectionTitles[sectionId] || 'Admin';
+
+        // Close mobile sidebar
+        document.getElementById('sidebar').classList.remove('open');
+      });
+    });
+
+    // ==================== TOAST ====================
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ==================== SAVE SETTINGS ====================
+    function saveSettings(e, type) {
+      e.preventDefault();
+      // In a real app, this would send data to a backend
+      // For now, we simulate saving and show a toast
+      showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} settings saved successfully!`);
+    }
+
+    // ==================== EDIT PACKAGE ====================
+    function editPackage(name) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('modalTitle').textContent = `Edit ${name}`;
+      document.getElementById('modalMessage').textContent = `You are about to edit the "${name}" package. In a full version, this would open an editing form.`;
+      document.getElementById('modalConfirmBtn').textContent = 'Proceed';
+      document.getElementById('modalConfirmBtn').onclick = () => {
+        closeModal();
+        showToast(`Edit mode for ${name} (demo)`);
+      };
+      modal.style.display = 'flex';
+    }
+
+    // ==================== ADD PACKAGE ====================
+    function addPackage(e) {
+      e.preventDefault();
+      const name = document.getElementById('newPkgName').value;
+      const price = document.getElementById('newPkgPrice').value;
+      if (!name || !price) {
+        showToast('Please fill in package name and price.');
+        return;
+      }
+      showToast(`Package "${name}" added at ₦${price} (demo)`);
+      // Clear form
+      document.getElementById('newPkgName').value = '';
+      document.getElementById('newPkgPrice').value = '';
+      document.getElementById('newPkgDesc').value = '';
+    }
+
+    // ==================== MARK REPLIED ====================
+    function markReplied(btn) {
+      const row = btn.closest('tr');
+      const badge = row.querySelector('.badge');
+      badge.className = 'badge badge-success';
+      badge.textContent = 'Replied';
+      btn.textContent = 'Done';
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      showToast('Enquiry marked as replied.');
+    }
+
+    // ==================== MODAL ====================
+    function closeModal() {
+      document.getElementById('confirmModal').style.display = 'none';
+    }
+
+    function confirmModalAction() {
+      // Defined in context
+    }
+
+    // Close modal on overlay click
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    // ==================== REAL-TIME PREVIEW (Demo) ====================
+    // Update stats based on local storage (demo)
+    function updateStats() {
+      // Simulated stats
+      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+      if (enquiries.length > 0) {
+        document.getElementById('statEnquiries').textContent = enquiries.length;
+      }
+    }
+    updateStats();
+
+    // ==================== INITIAL LOAD ====================
+    // Load saved settings from localStorage (demo)
+    function loadSettings() {
+      const general = JSON.parse(localStorage.getItem('generalSettings') || '{}');
+      if (general.siteTitle) document.getElementById('siteTitle').value = general.siteTitle;
+      if (general.heroHeadline) document.getElementById('heroHeadline').value = general.heroHeadline;
+      if (general.heroSubtext) document.getElementById('heroSubtext').value = general.heroSubtext;
+      if (general.promoPrice) document.getElementById('promoPrice').value = general.promoPrice;
+
+      const payment = JSON.parse(localStorage.getItem('paymentSettings') || '{}');
+      if (payment.paystackPublicKey) document.getElementById('paystackPublicKey').value = payment.paystackPublicKey;
+
+      const contact = JSON.parse(localStorage.getItem('contactSettings') || '{}');
+      if (contact.whatsappNumber) document.getElementById('whatsappNumber').value = contact.whatsappNumber;
+      if (contact.displayPhone) document.getElementById('displayPhone').value = contact.displayPhone;
+      if (contact.supportEmail) document.getElementById('supportEmail').value = contact.supportEmail;
+    }
+    loadSettings();
+
+    // Save to localStorage on form submit (demo)
+    document.getElementById('generalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        siteTitle: document.getElementById('siteTitle').value,
+        heroHeadline: document.getElementById('heroHeadline').value,
+        heroSubtext: document.getElementById('heroSubtext').value,
+        promoPrice: document.getElementById('promoPrice').value,
+        showPromo: document.getElementById('showPromo').value
+      };
+      localStorage.setItem('generalSettings', JSON.stringify(data));
+      showToast('General settings saved!');
+    });
+
+    document.getElementById('paymentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        paystackPublicKey: document.getElementById('paystackPublicKey').value,
+        paystackSecretKey: document.getElementById('paystackSecretKey').value,
+        currency: document.getElementById('currency').value,
+        enablePayments: document.getElementById('enablePayments').value
+      };
+      localStorage.setItem('paymentSettings', JSON.stringify(data));
+      showToast('Payment settings saved!');
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = {
+        whatsappNumber: document.getElementById('whatsappNumber').value,
+        displayPhone: document.getElementById('displayPhone').value,
+        supportEmail: document.getElementById('supportEmail').value,
+        address: document.getElementById('address').value
+      };
+      localStorage.setItem('contactSettings', JSON.stringify(data));
+      showToast('Contact details saved!');
+    });
+
+    document.getElementById('contentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      showToast('Content saved! (demo)');
+    });
+
+    // ==================== LOGOUT ====================
+    // Simple demo logout
+    document.querySelector('.sidebar-footer a')?.addEventListener('click', (e) => {
+      // Just open the main site in new tab
+    });
+
+    console.log('Admin Panel loaded. Use the sidebar to navigate. Settings are saved locally (demo).');
+  </script>
+</body>
+</html>
