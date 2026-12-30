@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sir Jay JAMB Services — focused JAMB tutorials, registration assistance and secure online payments via Paystack.">
+  <title>Sir Jay JAMB Services | Paystack Integrated</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Paystack inline script -->
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --navy: #0b142c;
+      --blue: #1e3a8a;
+      --blue-light: #2563eb;
+      --gold: #fbbf24;
+      --gold-dark: #f59e0b;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --card-bg: #ffffff;
+      --shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.08);
+      --radius: 20px;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header / Nav */
+    header {
+      background: var(--navy);
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      letter-spacing: -0.3px;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 0;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0b142c 0%, #1a2a6c 100%);
+      padding: 60px 0 70px;
+      color: white;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      max-width: 550px;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 40px;
+      padding: 14px 28px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0b142c;
+      box-shadow: 0 10px 20px -8px rgba(251, 191, 36, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: white;
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-paystack {
+      background: #00b386;
+      color: white;
+      box-shadow: 0 8px 18px -6px rgba(0, 179, 134, 0.3);
+    }
+
+    .btn-paystack:hover {
+      background: #009e76;
+      transform: translateY(-2px);
+    }
+
+    .hero-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .hero-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-card ul {
+      list-style: none;
+    }
+
+    .hero-card li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .hero-card li i {
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    /* Section styling */
+    section {
+      padding: 70px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 48px;
+    }
+
+    .section-head h2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 8px 0 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid #eef2f6;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      flex: 1;
+    }
+
+    .price {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--blue);
+      margin: 10px 0 5px;
+    }
+
+    .price small {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .card .btn {
+      margin-top: 16px;
+      width: 100%;
+      border-radius: 40px;
+    }
+
+    /* Two-column layouts */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .band {
+      background: #f1f5f9;
+    }
+
+    .form-box {
+      background: white;
+      padding: 32px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #e9edf2;
+    }
+
+    .form-box h3 {
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 16px 0 6px;
+      color: #1f2937;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #d1d9e6;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: white;
+      transition: border 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .notice {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Steps */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      border: 1px solid #eef2f6;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      background: #e0e7ff;
+      color: var(--blue);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .faq details {
+      background: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      border: 1px solid #eef2f6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .faq summary {
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+
+    .faq p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      background: #0b142c;
+      color: #cbd5e1;
+      padding: 40px 0;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 32px;
+    }
+
+    .footer-content p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--gold);
+    }
+
+    .footer-links i {
+      width: 18px;
+      color: var(--gold);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid, .two-col, .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0; right: 0;
+        background: var(--navy);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+        gap: 18px;
+        box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2);
+        border-radius: 0 0 20px 20px;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .hero {
+        padding: 50px 0;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+      }
+
+      section {
+        padding: 50px 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .hero-card {
+        padding: 20px;
+      }
+    }
+
+    /* Additional custom polish */
+    .tagline-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-bottom: 20px;
+    }
+
+    .paystack-badge {
+      background: #00b38610;
+      color: #00b386;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .contact-item i {
+      width: 24px;
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    .contact-item a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact-item a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <div class="brand">SIR JAY <span>JAMB SERVICES</span></div>
+      <button class="menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#tutorials">Tutorials</a>
+        <a href="#assistance">JAMB Assistance</a>
+        <a href="#how">How it works</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Prepare with purpose • JAMB 2027</div>
+          <h1>Your admission journey starts with the right preparation.</h1>
+          <p>Get structured JAMB tutorials, practice questions, and guidance from Sir Jay. Learn consistently, test your knowledge, and prepare with confidence — now with seamless Paystack payments.</p>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px;">
+            <a href="#tutorials" class="btn btn-primary"><i class="fas fa-graduation-cap"></i> Explore tutorials</a>
+            <a href="#assistance" class="btn btn-outline-light"><i class="fas fa-headset"></i> Get JAMB assistance</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h3><i class="fas fa-star" style="color: var(--gold);"></i> What you get</h3>
+          <ul>
+            <li><i class="fas fa-check-circle"></i> Organised subject-by-subject lessons</li>
+            <li><i class="fas fa-check-circle"></i> Practice questions & mock tests</li>
+            <li><i class="fas fa-check-circle"></i> Guidance and learning support</li>
+            <li><i class="fas fa-check-circle"></i> JAMB assistance enquiry & follow-up</li>
+            <li><i class="fas fa-lock"></i> Secure Paystack payment integration</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TUTORIALS -->
+    <section id="tutorials">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Learn. Practise. Improve.</div>
+          <h2>Private JAMB tutorials</h2>
+          <p>Choose a learning package and get access to lessons after your payment is confirmed via Paystack.</p>
+        </div>
+        <div class="cards-grid">
+          <!-- Card 1 -->
+          <div class="card">
+            <div class="card-icon">📚</div>
+            <h3>Private Tutorial Access</h3>
+            <p>Structured lessons across your selected JAMB subjects, with explanations and topic-by-topic guidance.</p>
+            <div class="price">₦3,000 <small>/ promo price</small></div>
+            <div class="small" style="color: var(--muted); font-size: 0.8rem;">Confirm current price before payment.</div>
+            <button class="btn btn-paystack" onclick="payWithPaystack('Private Tutorial Access', 3000)">
+              <i class="fas fa-credit-card"></i> Pay ₦3,000
+            </button>
+            <button class="btn btn-outline-light" style="background: #f1f5f9; color: #1e3a8a; margin-top: 8px;" onclick="setInterest('Private JAMB Tutorials'); document.getElementById('contact').scrollIntoView({behavior: 'smooth'});">
+              Enquire first
+            </button>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="card">
+            <div class="card-icon">📝</div>
+            <h3>CBT Practice & Mock Tests</h3>
+            <p>Practise with objective questions, check your performance and identify topics that need more attention.</p>
+            <div class="price">Included</div>
+            <div class="small" style="color: var(--muted); font-size: 0.8rem;">Availability depends on your selected package.</div>
+            <button class="btn btn-paystack" style="background: #64748b;" onclick="alert('CBT Practice is included in the Private Tutorial package. Please purchase the Private Tutorial Access to get access.')">
+              <i class="fas fa-info-circle"></i> Ask about access
+            </button>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="card">
+            <div class="card-icon">🎯</div>
+            <h3>Focused Learning Support</h3>
+            <p>Get help understanding difficult topics and build a steady preparation routine.</p>
+            <div class="price">Enquire</div>
+            <div class="small" style="color: var(--muted); font-size: 0.8rem;">Tell us your subjects and areas of difficulty.</div>
+            <button class="btn btn-paystack" style="background: #64748b;" onclick="setInterest('Focused Learning Support'); document.getElementById('contact').scrollIntoView({behavior: 'smooth'});">
+              <i class="fas fa-comment"></i> Get started
+            </button>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 32px;">
+          <span class="paystack-badge"><i class="fas fa-shield-alt"></i> Secured by Paystack</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- JAMB ASSISTANCE (band) -->
+    <section class="band" id="assistance">
+      <div class="container two-col">
+        <div>
+          <div class="eyebrow">JAMB assistance</div>
+          <h2>Need help with your JAMB process?</h2>
+          <p>Send an enquiry for guidance with the JAMB process. Our team will explain the service, requirements, fees and next steps before you make payment.</p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div><strong>Make an enquiry</strong><div class="small" style="color: var(--muted);">Tell us what support you need.</div></div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div><strong>Confirm the details</strong><div class="small" style="color: var(--muted);">We explain the process, requirements and agreed fee.</div></div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div><strong>Proceed through official channels</strong><div class="small" style="color: var(--muted);">Any registration or payment step must follow JAMB's official requirements.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-box">
+          <h3>Request JAMB assistance</h3>
+          <form onsubmit="sendWhatsApp(event, 'JAMB Assistance')">
+            <label>Full name</label>
+            <input id="assistName" required placeholder="Your full name">
+            <label>Phone / WhatsApp number</label>
+            <input id="assistPhone" required placeholder="080...">
+            <label>What do you need help with?</label>
+            <select id="assistNeed">
+              <option>JAMB registration guidance</option>
+              <option>Profile / details guidance</option>
+              <option>Other JAMB assistance</option>
+            </select>
+            <label>Message (optional)</label>
+            <textarea id="assistMsg" placeholder="Briefly explain what you need"></textarea>
+            <button class="btn btn-primary" type="submit" style="width: 100%; margin-top: 20px;"><i class="fab fa-whatsapp"></i> Send enquiry on WhatsApp</button>
+          </form>
+          <p class="notice"><i class="fas fa-exclamation-triangle"></i> Do not submit passwords, OTPs or sensitive account details.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">Simple process</div>
+          <h2>How tutorial enrolment works</h2>
+          <p>Clear steps from enquiry to learning access — with Paystack payment.</p>
+        </div>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-icon">1️⃣</div>
+            <h3>Choose your package</h3>
+            <p>Review the tutorial offer and ask any questions before paying.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">💳</div>
+            <h3>Confirm payment</h3>
+            <p>Pay securely through Paystack. Keep your receipt.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔐</div>
+            <h3>Receive access</h3>
+            <p>After manual confirmation, you will receive your private learning access details.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT (band) -->
+    <section class="band" id="contact">
+      <div class="container two-col">
+        <div>
+          <div class="eyebrow">Contact Sir Jay</div>
+          <h2>Ready to begin?</h2>
+          <p>Send your name, JAMB subjects and the service you are interested in. We will respond with the next steps.</p>
+
+          <!-- Updated contact details -->
+          <div style="margin-top: 28px;">
+            <div class="contact-item">
+              <i class="fab fa-whatsapp"></i>
+              <span><strong>WhatsApp:</strong> 
+                <a href="https://wa.me/2349022159796" target="_blank">+234 902 215 9796</a> or 
+                <a href="https://wa.me/2349154394285" target="_blank">+234 915 439 4285</a>
+              </span>
+            </div>
+            <div class="contact-item">
+              <i class="fab fa-telegram"></i>
+              <span><strong>Telegram:</strong> 
+                <a href="https://t.me/jaysmoy" target="_blank">@jaysmoy</a>
+              </span>
+            </div>
+            <div class="contact-item">
+              <i class="fab fa-whatsapp"></i>
+              <span><strong>WhatsApp Channel:</strong> 
+                <a href="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" target="_blank">Join Channel</a>
+              </span>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-envelope"></i>
+              <span><strong>Email:</strong> 
+                <a href="mailto:support@sirjayjamb.com">support@sirjayjamb.com</a>
+              </span>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <span class="paystack-badge"><i class="fas fa-lock"></i> Paystack secured payments</span>
+          </div>
+        </div>
+        <div class="form-box">
+          <h3>Enquiry form</h3>
+          <form onsubmit="sendWhatsApp(event)">
+            <label>Your name</label>
+            <input id="name" required placeholder="Full name">
+            <label>WhatsApp number</label>
+            <input id="phone" required placeholder="080...">
+            <label>Service</label>
+            <select id="interest">
+              <option>Private JAMB Tutorials</option>
+              <option>JAMB Assistance</option>
+              <option>CBT Practice and Mock Tests</option>
+              <option>Other enquiry</option>
+            </select>
+            <label>JAMB subjects / message</label>
+            <textarea id="message" placeholder="E.g. English, Biology, Chemistry and Physics"></textarea>
+            <button class="btn btn-primary" type="submit" style="width: 100%; margin-top: 20px;"><i class="fab fa-whatsapp"></i> Send enquiry on WhatsApp</button>
+          </form>
+          <p class="notice"><i class="fas fa-info-circle"></i> This enquiry opens WhatsApp; it does not collect or process payments.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section>
+      <div class="container faq">
+        <div class="section-head">
+          <div class="eyebrow">Helpful information</div>
+          <h2>Frequently asked questions</h2>
+        </div>
+        <details>
+          <summary>How do I get access to the private tutorials?</summary>
+          <p>Send an enquiry, confirm the current package and payment instructions, then receive access after payment is verified. You can also pay directly via Paystack on this page.</p>
+        </details>
+        <details>
+          <summary>Will I get access immediately after paying?</summary>
+          <p>Access is granted after the administrator confirms your payment. We are working to automate this step through Paystack's payment verification system.</p>
+        </details>
+        <details>
+          <summary>Does JAMB assistance guarantee admission or a particular score?</summary>
+          <p>No. No service can honestly guarantee a JAMB score or admission. We provide guidance and support; results depend on the candidate and official admission decisions.</p>
+        </details>
+        <details>
+          <summary>Can I ask a question before paying?</summary>
+          <p>Yes. Use the enquiry form to ask about subjects, lessons, package details or JAMB assistance.</p>
+        </details>
+        <details>
+          <summary>Is my payment information secure?</summary>
+          <p>Yes. All payments are processed through Paystack, a PCI-DSS compliant payment gateway. We do not store your card details.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-content">
+      <div>
+        <div class="brand" style="color: white;">SIR JAY <span>JAMB SERVICES</span></div>
+        <p style="margin-top: 10px; max-width: 300px;">Prepare smart. Practise consistently. Move closer to your admission goal.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://wa.me/2349022159796" target="_blank"><i class="fab fa-whatsapp"></i> +234 902 215 9796</a>
+        <a href="https://wa.me/2349154394285" target="_blank"><i class="fab fa-whatsapp"></i> +234 915 439 4285</a>
+        <a href="https://t.me/jaysmoy" target="_blank"><i class="fab fa-telegram"></i> @jaysmoy</a>
+        <a href="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp Channel</a>
+        <a href="mailto:support@sirjayjamb.com"><i class="fas fa-envelope"></i> support@sirjayjamb.com</a>
+      </div>
+      <p style="max-width: 320px;">© 2026 Sir Jay JAMB Services. All rights reserved.<br>Independent tutorial and guidance service; not an official JAMB website.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== CONFIGURATION ====================
+    // Update this to your primary WhatsApp number (international format, no + or spaces)
+    const WHATSAPP_NUMBER = "2349022159796"; // Primary WhatsApp number
+
+    // Paystack public key (replace with your real key)
+    const PAYSTACK_PUBLIC_KEY = "pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+
+    // ==================== HELPER FUNCTIONS ====================
+    function setInterest(value) {
+      const interestSelect = document.getElementById('interest');
+      if (interestSelect) {
+        interestSelect.value = value;
+      }
+    }
+
+    function sendWhatsApp(e, preset) {
+      e.preventDefault();
+      let n, p, s, m;
+      if (preset === 'JAMB Assistance') {
+        n = document.getElementById('assistName').value;
+        p = document.getElementById('assistPhone').value;
+        s = 'JAMB Assistance';
+        m = document.getElementById('assistMsg').value;
+      } else {
+        n = document.getElementById('name').value;
+        p = document.getElementById('phone').value;
+        s = document.getElementById('interest').value;
+        m = document.getElementById('message').value;
+      }
+      const text = `Hello Sir Jay, my name is ${n}. My WhatsApp number is ${p}. I am interested in: ${s}. ${m}`;
+
+      if (WHATSAPP_NUMBER === "2348000000000") {
+        alert('Please replace the demo WhatsApp number in the website code with your real number first.');
+        return;
+      }
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    // ==================== PAYSTACK INTEGRATION ====================
+    function payWithPaystack(planName, amount) {
+      if (PAYSTACK_PUBLIC_KEY === "pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") {
+        alert('Please replace the Paystack public key with your real key.');
+        return;
+      }
+
+      // Get user details from form or prompt
+      let email = prompt("Please enter your email for payment receipt:", "student@example.com");
+      if (!email) return;
+
+      let name = prompt("Please enter your full name:", "");
+      if (!name) name = "Student";
+
+      let phone = prompt("Please enter your phone number:", "");
+      if (!phone) phone = "";
+
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: amount * 100, // Paystack uses kobo
+        currency: 'NGN',
+        ref: 'SJ_' + Math.floor((Math.random() * 1000000000) + 1),
+        metadata: {
+          custom_fields: [
+            {
+              display_name: "Customer Name",
+              variable_name: "customer_name",
+              value: name
+            },
+            {
+              display_name: "Phone Number",
+              variable_name: "phone_number",
+              value: phone
+            },
+            {
+              display_name: "Plan",
+              variable_name: "plan_name",
+              value: planName
+            }
+          ]
+        },
+        callback: function(response) {
+          alert(`Payment successful! Reference: ${response.reference}\n\nYou will receive access details shortly. Thank you!`);
+          const text = `Hello Sir Jay, I just paid ₦${amount} for ${planName}. My name is ${name}, email: ${email}, phone: ${phone}. Payment reference: ${response.reference}`;
+          if (WHATSAPP_NUMBER !== "2348000000000") {
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+          }
+        },
+        onClose: function() {
+          alert('Payment window closed. You can try again anytime.');
+        }
+      });
+      handler.openIframe();
+    }
+
+    // Close mobile menu when a link is clicked
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelector('.nav-links').classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>
