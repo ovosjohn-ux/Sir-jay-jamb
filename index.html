@@ -62,17 +62,42 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 24px;
+      padding: 12px 24px;
+    }
+
+    .brand-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      height: 48px;
+      width: auto;
+      border-radius: 10px;
+      object-fit: contain;
+      background: white;
+      padding: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
 
     .brand {
       font-weight: 900;
       font-size: 1.3rem;
       letter-spacing: -0.3px;
+      line-height: 1.2;
     }
 
     .brand span {
       color: var(--gold);
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      display: block;
     }
 
     .nav-links {
@@ -220,6 +245,28 @@
     .hero-card li i {
       color: var(--gold);
       font-size: 1.1rem;
+    }
+
+    /* Hero logo badge */
+    .hero-logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hero-logo-badge img {
+      height: 52px;
+      width: auto;
+      border-radius: 12px;
+      background: white;
+      padding: 5px;
+    }
+
+    .hero-logo-badge span {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 500;
     }
 
     /* Section styling */
@@ -441,6 +488,21 @@
       gap: 32px;
     }
 
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .footer-logo {
+      height: 42px;
+      width: auto;
+      border-radius: 8px;
+      background: white;
+      padding: 4px;
+    }
+
     .footer-content p {
       font-size: 0.85rem;
       color: #94a3b8;
@@ -524,6 +586,22 @@
       .hero-card {
         padding: 20px;
       }
+
+      .brand-logo {
+        height: 38px;
+      }
+
+      .brand {
+        font-size: 1.1rem;
+      }
+
+      .brand-sub {
+        font-size: 0.55rem;
+      }
+
+      .hero-logo-badge img {
+        height: 42px;
+      }
     }
 
     /* Additional custom polish */
@@ -579,7 +657,13 @@
   <!-- Header -->
   <header>
     <div class="container nav">
-      <div class="brand">SIR JAY <span>JAMB SERVICES</span></div>
+      <div class="brand-wrapper">
+        <img src="logo.jpeg" alt="Sir Jay JAMB Services Logo" class="brand-logo">
+        <div class="brand">
+          SIR JAY <span>JAMB</span>
+          <span class="brand-sub">SERVICES</span>
+        </div>
+      </div>
       <button class="menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">☰</button>
       <nav class="nav-links">
         <a href="#home">Home</a>
@@ -596,6 +680,10 @@
     <section class="hero" id="home">
       <div class="container hero-grid">
         <div>
+          <div class="hero-logo-badge">
+            <img src="logo.jpeg" alt="Sir Jay JAMB Services">
+            <span>Trusted JAMB preparation partner</span>
+          </div>
           <div class="eyebrow">Prepare with purpose • JAMB 2027</div>
           <h1>Your admission journey starts with the right preparation.</h1>
           <p>Get structured JAMB tutorials, practice questions, and guidance from Sir Jay. Learn consistently, test your knowledge, and prepare with confidence — now with seamless Paystack payments.</p>
@@ -671,7 +759,7 @@
       </div>
     </section>
 
-    <!-- JAMB ASSISTANCE (band) -->
+    <!-- JAMB ASSISTANCE -->
     <section class="band" id="assistance">
       <div class="container two-col">
         <div>
@@ -743,7 +831,7 @@
       </div>
     </section>
 
-    <!-- CONTACT (band) -->
+    <!-- CONTACT -->
     <section class="band" id="contact">
       <div class="container two-col">
         <div>
@@ -751,7 +839,7 @@
           <h2>Ready to begin?</h2>
           <p>Send your name, JAMB subjects and the service you are interested in. We will respond with the next steps.</p>
 
-          <!-- Updated contact details -->
+          <!-- Contact details -->
           <div style="margin-top: 28px;">
             <div class="contact-item">
               <i class="fab fa-whatsapp"></i>
@@ -842,8 +930,11 @@
   <footer>
     <div class="container footer-content">
       <div>
-        <div class="brand" style="color: white;">SIR JAY <span>JAMB SERVICES</span></div>
-        <p style="margin-top: 10px; max-width: 300px;">Prepare smart. Practise consistently. Move closer to your admission goal.</p>
+        <div class="footer-brand">
+          <img src="logo.jpeg" alt="Sir Jay JAMB Services Logo" class="footer-logo">
+          <div class="brand" style="color: white;">SIR JAY <span>JAMB</span></div>
+        </div>
+        <p style="max-width: 300px;">Prepare smart. Practise consistently. Move closer to your admission goal.</p>
       </div>
       <div class="footer-links">
         <a href="https://wa.me/2349022159796" target="_blank"><i class="fab fa-whatsapp"></i> +234 902 215 9796</a>
@@ -858,11 +949,11 @@
 
   <script>
     // ==================== CONFIGURATION ====================
-    // Update this to your primary WhatsApp number (international format, no + or spaces)
-    const WHATSAPP_NUMBER = "2349022159796"; // Primary WhatsApp number
+    // Primary WhatsApp number (international format, no + or spaces)
+    const WHATSAPP_NUMBER = "2349022159796";
 
-    // Paystack public key (replace with your real key)
-    const PAYSTACK_PUBLIC_KEY = "pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+    // Paystack LIVE public key (safe to expose in client-side code)
+    const PAYSTACK_PUBLIC_KEY = "pk_live_456f9eef46c22ffa9c1f16d000f008926ca5c043";
 
     // ==================== HELPER FUNCTIONS ====================
     function setInterest(value) {
@@ -887,22 +978,12 @@
         m = document.getElementById('message').value;
       }
       const text = `Hello Sir Jay, my name is ${n}. My WhatsApp number is ${p}. I am interested in: ${s}. ${m}`;
-
-      if (WHATSAPP_NUMBER === "2348000000000") {
-        alert('Please replace the demo WhatsApp number in the website code with your real number first.');
-        return;
-      }
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     // ==================== PAYSTACK INTEGRATION ====================
     function payWithPaystack(planName, amount) {
-      if (PAYSTACK_PUBLIC_KEY === "pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") {
-        alert('Please replace the Paystack public key with your real key.');
-        return;
-      }
-
-      // Get user details from form or prompt
+      // Get user details before payment
       let email = prompt("Please enter your email for payment receipt:", "student@example.com");
       if (!email) return;
 
@@ -920,29 +1001,15 @@
         ref: 'SJ_' + Math.floor((Math.random() * 1000000000) + 1),
         metadata: {
           custom_fields: [
-            {
-              display_name: "Customer Name",
-              variable_name: "customer_name",
-              value: name
-            },
-            {
-              display_name: "Phone Number",
-              variable_name: "phone_number",
-              value: phone
-            },
-            {
-              display_name: "Plan",
-              variable_name: "plan_name",
-              value: planName
-            }
+            { display_name: "Customer Name", variable_name: "customer_name", value: name },
+            { display_name: "Phone Number", variable_name: "phone_number", value: phone },
+            { display_name: "Plan", variable_name: "plan_name", value: planName }
           ]
         },
         callback: function(response) {
           alert(`Payment successful! Reference: ${response.reference}\n\nYou will receive access details shortly. Thank you!`);
           const text = `Hello Sir Jay, I just paid ₦${amount} for ${planName}. My name is ${name}, email: ${email}, phone: ${phone}. Payment reference: ${response.reference}`;
-          if (WHATSAPP_NUMBER !== "2348000000000") {
-            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
-          }
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
         },
         onClose: function() {
           alert('Payment window closed. You can try again anytime.');
