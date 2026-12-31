@@ -543,6 +543,14 @@
       font-size: 1.2rem;
     }
 
+    .toast.error {
+      background: #7f1d1d;
+    }
+
+    .toast.error i {
+      color: #fecaca;
+    }
+
     /* Section visibility */
     .admin-section {
       display: none;
@@ -745,7 +753,7 @@
 
         <div class="panel">
           <h2>Quick Overview</h2>
-          <p class="panel-desc">Welcome to your admin panel. All settings are saved locally in your browser and will persist across sessions.</p>
+          <p class="panel-desc">Welcome to your admin panel. All settings are saved to the server and synced live with your website.</p>
           <div class="form-row">
             <div>
               <h4 style="margin-bottom: 12px; font-size: 1rem;">Recent Enquiries</h4>
@@ -770,8 +778,8 @@
                   <span class="badge badge-success">Active</span>
                 </div>
                 <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
-                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Admin Panel</span>
-                  <span class="badge badge-success">Live</span>
+                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Server Sync</span>
+                  <span class="badge badge-success">Connected</span>
                 </div>
               </div>
             </div>
@@ -1020,7 +1028,8 @@
               </tbody>
             </table>
           </div>
-          <div class="mt-2">
+          <div class="mt-2 flex gap-1 flex-wrap">
+            <button class="btn btn-outline btn-sm" onclick="loadEnquiries()"><i class="fas fa-sync-alt"></i> Refresh</button>
             <button class="btn btn-outline btn-sm" onclick="clearEnquiries()"><i class="fas fa-trash"></i> Clear All Enquiries</button>
           </div>
         </div>
@@ -1036,49 +1045,123 @@
   </div>
 
   <script>
-    // ==================== STRONG PASSWORD ====================
-    // Change this to your desired strong password
-    const ADMIN_PASSWORD = "SirJay@2026!Secure#Admin$JAMB";
+    // ==================== HELPERS ====================
+    let enquiriesCache = [];
+    let packagesCache = [];
+    let settingsCache = {};
+    let toastTimeout;
+
+    function esc(value) {
+      return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const icon = toast.querySelector('i');
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.toggle('error', Boolean(isError));
+      if (icon) {
+        icon.className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+      }
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    async function api(path, options = {}) {
+      const config = {
+        method: options.method || 'GET',
+        credentials: 'same-origin',
+        headers: { ...(options.headers || {}) }
+      };
+      if (options.body !== undefined) {
+        config.headers['Content-Type'] = 'application/json';
+        config.body = JSON.stringify(options.body);
+      }
+      const response = await fetch(path, config);
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
+      }
+      if (response.status === 401 && path !== '/api/auth') {
+        showLoginScreen();
+        throw new Error(data.error || 'Your session expired. Please log in again.');
+      }
+      if (!response.ok) {
+        throw new Error(data.error || `Request failed (${response.status})`);
+      }
+      return data;
+    }
+
+    function setValue(id, value) {
+      const el = document.getElementById(id);
+      if (el && value !== undefined && value !== null) el.value = value;
+    }
 
     // ==================== AUTHENTICATION ====================
-    let isAuthenticated = false;
+    function showLoginScreen() {
+      document.getElementById('adminLayout').classList.remove('visible');
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
 
-    function handleLogin(e) {
+    function showAdminPanel() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminLayout').classList.add('visible');
+    }
+
+    async function handleLogin(e) {
       e.preventDefault();
-      const password = document.getElementById('adminPassword').value;
+      const passwordInput = document.getElementById('adminPassword');
+      const errorBox = document.getElementById('loginError');
+      errorBox.classList.remove('show');
 
-      if (password === ADMIN_PASSWORD) {
-        isAuthenticated = true;
-        sessionStorage.setItem('adminAuth', 'true');
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('adminLayout').classList.add('visible');
-        document.getElementById('loginError').classList.remove('show');
-        loadSettings();
-        loadEnquiries();
-        updateDashboardStats();
+      try {
+        await api('/api/auth', {
+          method: 'POST',
+          body: { action: 'login', password: passwordInput.value }
+        });
+        passwordInput.value = '';
+        showAdminPanel();
+        await initAdmin();
         showToast('Welcome back, Admin!');
-      } else {
-        document.getElementById('loginError').classList.add('show');
-        document.getElementById('adminPassword').value = '';
+      } catch (error) {
+        errorBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${esc(error.message || 'Incorrect password. Please try again.')}`;
+        errorBox.classList.add('show');
+        passwordInput.value = '';
       }
     }
 
-    function logout() {
-      sessionStorage.removeItem('adminAuth');
-      isAuthenticated = false;
-      document.getElementById('adminLayout').classList.remove('visible');
-      document.getElementById('loginScreen').style.display = 'flex';
+    async function logout() {
+      try {
+        await api('/api/auth', { method: 'POST', body: { action: 'logout' } });
+      } catch {
+        // Ignore network errors while logging out.
+      }
+      showLoginScreen();
       document.getElementById('adminPassword').value = '';
       document.getElementById('loginError').classList.remove('show');
     }
 
-    // Check if already logged in (session)
-    if (sessionStorage.getItem('adminAuth') === 'true') {
-      isAuthenticated = true;
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('adminLayout').classList.add('visible');
-      loadSettings();
-      loadEnquiries();
+    async function checkSession() {
+      try {
+        const data = await api('/api/auth');
+        if (data.authenticated) {
+          showAdminPanel();
+          await initAdmin();
+        } else {
+          showLoginScreen();
+        }
+      } catch {
+        showLoginScreen();
+      }
+    }
+
+    async function initAdmin() {
+      await Promise.all([loadSettings(), loadPackages(), loadEnquiries()]);
       updateDashboardStats();
     }
 
@@ -1110,43 +1193,34 @@
 
         pageTitle.textContent = sectionTitles[sectionId] || 'Admin';
         document.getElementById('sidebar').classList.remove('open');
+
+        if (sectionId === 'enquiries' || sectionId === 'dashboard') {
+          loadEnquiries();
+        }
       });
     });
 
-    // ==================== TOAST ====================
-    let toastTimeout;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastMessage').textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
-    }
-
-    // ==================== SETTINGS SAVE (PERSISTENT) ====================
-    function saveSettings(e, type) {
-      e.preventDefault();
-      let data = {};
-
+    // ==================== SETTINGS ====================
+    function collectSettings(type) {
       if (type === 'general') {
-        data = {
+        return {
           siteTitle: document.getElementById('siteTitle').value,
           heroHeadline: document.getElementById('heroHeadline').value,
           heroSubtext: document.getElementById('heroSubtext').value,
           promoPrice: document.getElementById('promoPrice').value,
           showPromo: document.getElementById('showPromo').value
         };
-        localStorage.setItem('generalSettings', JSON.stringify(data));
-      } else if (type === 'payment') {
-        data = {
+      }
+      if (type === 'payment') {
+        return {
           paystackPublicKey: document.getElementById('paystackPublicKey').value,
           currency: document.getElementById('currency').value,
           enablePayments: document.getElementById('enablePayments').value,
           refPrefix: document.getElementById('refPrefix').value
         };
-        localStorage.setItem('paymentSettings', JSON.stringify(data));
-      } else if (type === 'contact') {
-        data = {
+      }
+      if (type === 'contact') {
+        return {
           whatsappNumber: document.getElementById('whatsappNumber').value,
           whatsappNumber2: document.getElementById('whatsappNumber2').value,
           displayPhone: document.getElementById('displayPhone').value,
@@ -1156,9 +1230,9 @@
           whatsappChannel: document.getElementById('whatsappChannel').value,
           supportEmail: document.getElementById('supportEmail').value
         };
-        localStorage.setItem('contactSettings', JSON.stringify(data));
-      } else if (type === 'content') {
-        data = {
+      }
+      if (type === 'content') {
+        return {
           faq1q: document.getElementById('faq1q').value,
           faq1a: document.getElementById('faq1a').value,
           faq2q: document.getElementById('faq2q').value,
@@ -1167,202 +1241,314 @@
           faq3a: document.getElementById('faq3a').value,
           footerAbout: document.getElementById('footerAbout').value
         };
-        localStorage.setItem('contentSettings', JSON.stringify(data));
       }
-
-      showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} settings saved successfully!`);
+      return {};
     }
 
-    // ==================== LOAD SETTINGS ====================
-    function loadSettings() {
-      const general = JSON.parse(localStorage.getItem('generalSettings') || '{}');
-      if (general.siteTitle) document.getElementById('siteTitle').value = general.siteTitle;
-      if (general.heroHeadline) document.getElementById('heroHeadline').value = general.heroHeadline;
-      if (general.heroSubtext) document.getElementById('heroSubtext').value = general.heroSubtext;
-      if (general.promoPrice) document.getElementById('promoPrice').value = general.promoPrice;
-      if (general.showPromo) document.getElementById('showPromo').value = general.showPromo;
+    async function saveSettings(e, type) {
+      e.preventDefault();
+      const data = collectSettings(type);
+      try {
+        const result = await api('/api/settings', {
+          method: 'PUT',
+          body: { type, data }
+        });
+        if (result.settings) settingsCache = result.settings;
+        if (Array.isArray(result.packages)) {
+          packagesCache = result.packages;
+          renderPackages();
+        }
+        showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} settings saved successfully!`);
+      } catch (error) {
+        showToast(error.message || 'Could not save settings.', true);
+      }
+    }
 
-      const payment = JSON.parse(localStorage.getItem('paymentSettings') || '{}');
-      if (payment.paystackPublicKey) document.getElementById('paystackPublicKey').value = payment.paystackPublicKey;
-      if (payment.currency) document.getElementById('currency').value = payment.currency;
-      if (payment.enablePayments) document.getElementById('enablePayments').value = payment.enablePayments;
-      if (payment.refPrefix) document.getElementById('refPrefix').value = payment.refPrefix;
+    function fillSettingsForm(settings) {
+      const general = settings.general || {};
+      setValue('siteTitle', general.siteTitle);
+      setValue('heroHeadline', general.heroHeadline);
+      setValue('heroSubtext', general.heroSubtext);
+      setValue('promoPrice', general.promoPrice);
+      setValue('showPromo', general.showPromo);
 
-      const contact = JSON.parse(localStorage.getItem('contactSettings') || '{}');
-      if (contact.whatsappNumber) document.getElementById('whatsappNumber').value = contact.whatsappNumber;
-      if (contact.whatsappNumber2) document.getElementById('whatsappNumber2').value = contact.whatsappNumber2;
-      if (contact.displayPhone) document.getElementById('displayPhone').value = contact.displayPhone;
-      if (contact.displayPhone2) document.getElementById('displayPhone2').value = contact.displayPhone2;
-      if (contact.telegramHandle) document.getElementById('telegramHandle').value = contact.telegramHandle;
-      if (contact.telegramLink) document.getElementById('telegramLink').value = contact.telegramLink;
-      if (contact.whatsappChannel) document.getElementById('whatsappChannel').value = contact.whatsappChannel;
-      if (contact.supportEmail) document.getElementById('supportEmail').value = contact.supportEmail;
+      const payment = settings.payment || {};
+      setValue('paystackPublicKey', payment.paystackPublicKey);
+      setValue('currency', payment.currency);
+      setValue('enablePayments', payment.enablePayments);
+      setValue('refPrefix', payment.refPrefix);
 
-      const content = JSON.parse(localStorage.getItem('contentSettings') || '{}');
-      if (content.faq1q) document.getElementById('faq1q').value = content.faq1q;
-      if (content.faq1a) document.getElementById('faq1a').value = content.faq1a;
-      if (content.faq2q) document.getElementById('faq2q').value = content.faq2q;
-      if (content.faq2a) document.getElementById('faq2a').value = content.faq2a;
-      if (content.faq3q) document.getElementById('faq3q').value = content.faq3q;
-      if (content.faq3a) document.getElementById('faq3a').value = content.faq3a;
-      if (content.footerAbout) document.getElementById('footerAbout').value = content.footerAbout;
+      const contact = settings.contact || {};
+      setValue('whatsappNumber', contact.whatsappNumber);
+      setValue('whatsappNumber2', contact.whatsappNumber2);
+      setValue('displayPhone', contact.displayPhone);
+      setValue('displayPhone2', contact.displayPhone2);
+      setValue('telegramHandle', contact.telegramHandle);
+      setValue('telegramLink', contact.telegramLink);
+      setValue('whatsappChannel', contact.whatsappChannel);
+      setValue('supportEmail', contact.supportEmail);
+
+      const content = settings.content || {};
+      setValue('faq1q', content.faq1q);
+      setValue('faq1a', content.faq1a);
+      setValue('faq2q', content.faq2q);
+      setValue('faq2a', content.faq2a);
+      setValue('faq3q', content.faq3q);
+      setValue('faq3a', content.faq3a);
+      setValue('footerAbout', content.footerAbout);
+    }
+
+    async function loadSettings() {
+      try {
+        const data = await api('/api/settings');
+        settingsCache = data.settings || {};
+        fillSettingsForm(settingsCache);
+        if (Array.isArray(data.packages)) {
+          packagesCache = data.packages;
+          renderPackages();
+        }
+      } catch (error) {
+        showToast(error.message || 'Could not load settings.', true);
+      }
     }
 
     // ==================== PACKAGES ====================
-    function addPackage(e) {
-      e.preventDefault();
-      const name = document.getElementById('newPkgName').value;
-      const price = document.getElementById('newPkgPrice').value;
-      const desc = document.getElementById('newPkgDesc').value;
+    function formatPackagePrice(pkg) {
+      if (typeof pkg.price === 'number' && Number.isFinite(pkg.price)) {
+        return `₦${pkg.price.toLocaleString()}`;
+      }
+      return pkg.priceLabel || 'Enquire';
+    }
 
-      if (!name || !price) {
-        showToast('Please fill in package name and price.');
+    function renderPackages() {
+      const tbody = document.getElementById('packagesTable');
+      if (!tbody) return;
+      if (!packagesCache.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--muted);">No packages yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = packagesCache.map((pkg) => {
+        const statusBadge = pkg.status === 'enquiry'
+          ? '<span class="badge badge-warning">Enquiry</span>'
+          : '<span class="badge badge-success">Active</span>';
+        return `
+          <tr>
+            <td><strong>${esc(pkg.name)}</strong></td>
+            <td>${esc(formatPackagePrice(pkg))}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button class="btn btn-sm btn-outline" onclick="editPackage('${esc(pkg.id)}')">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deletePackage('${esc(pkg.id)}')" style="margin-left: 4px;">Delete</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function loadPackages() {
+      try {
+        const data = await api('/api/packages');
+        packagesCache = Array.isArray(data.packages) ? data.packages : [];
+        renderPackages();
+      } catch (error) {
+        showToast(error.message || 'Could not load packages.', true);
+      }
+    }
+
+    async function addPackage(e) {
+      e.preventDefault();
+      const name = document.getElementById('newPkgName').value.trim();
+      const price = document.getElementById('newPkgPrice').value;
+      const description = document.getElementById('newPkgDesc').value.trim();
+
+      if (!name || price === '') {
+        showToast('Please fill in package name and price.', true);
         return;
       }
 
-      const tbody = document.getElementById('packagesTable');
-      const row = document.createElement('tr');
-      row.innerHTML = `
-        <td><strong>${name}</strong></td>
-        <td>₦${parseInt(price).toLocaleString()}</td>
-        <td><span class="badge badge-success">Active</span></td>
-        <td><button class="btn btn-sm btn-outline" onclick="editPackage(this)">Edit</button></td>
-      `;
-      tbody.appendChild(row);
+      try {
+        const result = await api('/api/packages', {
+          method: 'POST',
+          body: { name, price: Number(price), description, status: 'active' }
+        });
+        packagesCache = result.packages || packagesCache;
+        renderPackages();
 
-      document.getElementById('newPkgName').value = '';
-      document.getElementById('newPkgPrice').value = '';
-      document.getElementById('newPkgDesc').value = '';
-      showToast(`Package "${name}" added successfully!`);
+        document.getElementById('newPkgName').value = '';
+        document.getElementById('newPkgPrice').value = '';
+        document.getElementById('newPkgDesc').value = '';
+        showToast(`Package "${name}" added successfully!`);
+      } catch (error) {
+        showToast(error.message || 'Could not add package.', true);
+      }
     }
 
-    function editPackage(btn) {
-      const row = btn.closest('tr');
-      const name = row.cells[0].innerText;
-      const price = row.cells[1].innerText;
-      const newPrice = prompt(`Enter new price for ${name}:`, price.replace(/[₦,]/g, ''));
-      if (newPrice && !isNaN(newPrice)) {
-        row.cells[1].innerText = `₦${parseInt(newPrice).toLocaleString()}`;
-        showToast(`Price for ${name} updated to ₦${parseInt(newPrice).toLocaleString()}`);
+    async function editPackage(id) {
+      const pkg = packagesCache.find((item) => item.id === id);
+      if (!pkg) return;
+      const current = typeof pkg.price === 'number' ? String(pkg.price) : (pkg.priceLabel || '');
+      const input = prompt(
+        `Enter a new price for ${pkg.name} (a number), or a label like "Included" / "Enquire":`,
+        current
+      );
+      if (input === null) return;
+      const trimmed = input.trim();
+      if (!trimmed) return;
+
+      const numeric = Number(trimmed);
+      const body = Number.isFinite(numeric) && numeric >= 0
+        ? { id, price: numeric }
+        : { id, price: null, priceLabel: trimmed };
+
+      try {
+        const result = await api('/api/packages', { method: 'PUT', body });
+        packagesCache = result.packages || packagesCache;
+        renderPackages();
+        if (result.settings && result.settings.general) {
+          settingsCache = result.settings;
+          setValue('promoPrice', result.settings.general.promoPrice);
+        }
+        showToast(`Package "${pkg.name}" updated successfully!`);
+      } catch (error) {
+        showToast(error.message || 'Could not update package.', true);
+      }
+    }
+
+    async function deletePackage(id) {
+      const pkg = packagesCache.find((item) => item.id === id);
+      if (!confirm(`Delete package "${pkg ? pkg.name : ''}"?`)) return;
+      try {
+        const result = await api(`/api/packages?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        packagesCache = result.packages || [];
+        renderPackages();
+        showToast('Package deleted.');
+      } catch (error) {
+        showToast(error.message || 'Could not delete package.', true);
       }
     }
 
     // ==================== ENQUIRIES ====================
-    function loadEnquiries() {
-      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+    function renderEnquiries() {
       const tbody = document.getElementById('enquiriesTable');
       const recentTbody = document.getElementById('recentEnquiriesTable');
 
-      if (enquiries.length === 0) {
+      if (!enquiriesCache.length) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--muted);">No enquiries yet</td></tr>';
         recentTbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--muted);">No enquiries yet</td></tr>';
         return;
       }
 
-      tbody.innerHTML = '';
-      enquiries.forEach((enq, index) => {
-        const row = document.createElement('tr');
-        const statusClass = enq.status === 'replied' ? 'badge-success' : 'badge-warning';
-        const statusText = enq.status === 'replied' ? 'Replied' : 'Pending';
-        row.innerHTML = `
-          <td>${enq.date}</td>
-          <td>${enq.name}</td>
-          <td>${enq.phone}</td>
-          <td>${enq.service}</td>
-          <td><span class="badge ${statusClass}">${statusText}</span></td>
-          <td>
-            <button class="btn btn-sm btn-outline" onclick="markReplied(${index})">Mark Replied</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteEnquiry(${index})" style="margin-left: 4px;">Delete</button>
-          </td>
-        `;
-        tbody.appendChild(row);
-      });
+      tbody.innerHTML = enquiriesCache.map((enq) => {
+        const replied = enq.status === 'replied';
+        const statusClass = replied ? 'badge-success' : 'badge-warning';
+        const statusText = replied ? 'Replied' : 'Pending';
+        const date = enq.date || (enq.createdAt ? String(enq.createdAt).split('T')[0] : '');
+        const messageHtml = enq.message
+          ? `<div class="text-muted" style="max-width: 280px; white-space: pre-wrap;">${esc(enq.message)}</div>`
+          : '';
+        return `
+          <tr>
+            <td>${esc(date)}</td>
+            <td>${esc(enq.name)}${messageHtml}</td>
+            <td>${esc(enq.phone)}</td>
+            <td>${esc(enq.service)}</td>
+            <td><span class="badge ${statusClass}">${statusText}</span></td>
+            <td>
+              ${replied ? '' : `<button class="btn btn-sm btn-outline" onclick="markReplied('${esc(enq.id)}')">Mark Replied</button>`}
+              <button class="btn btn-sm btn-danger" onclick="deleteEnquiry('${esc(enq.id)}')" style="margin-left: 4px;">Delete</button>
+            </td>
+          </tr>`;
+      }).join('');
 
-      // Recent 3 for dashboard
-      recentTbody.innerHTML = '';
-      enquiries.slice(0, 3).forEach(enq => {
-        const statusClass = enq.status === 'replied' ? 'badge-success' : 'badge-warning';
-        const statusText = enq.status === 'replied' ? 'Replied' : 'Pending';
-        const row = document.createElement('tr');
-        row.innerHTML = `
-          <td>${enq.name}</td>
-          <td>${enq.service}</td>
-          <td><span class="badge ${statusClass}">${statusText}</span></td>
-        `;
-        recentTbody.appendChild(row);
-      });
+      recentTbody.innerHTML = enquiriesCache.slice(0, 3).map((enq) => {
+        const replied = enq.status === 'replied';
+        const statusClass = replied ? 'badge-success' : 'badge-warning';
+        const statusText = replied ? 'Replied' : 'Pending';
+        return `
+          <tr>
+            <td>${esc(enq.name)}</td>
+            <td>${esc(enq.service)}</td>
+            <td><span class="badge ${statusClass}">${statusText}</span></td>
+          </tr>`;
+      }).join('');
     }
 
-    function markReplied(index) {
-      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
-      if (enquiries[index]) {
-        enquiries[index].status = 'replied';
-        localStorage.setItem('enquiries', JSON.stringify(enquiries));
-        loadEnquiries();
+    async function loadEnquiries() {
+      if (!document.getElementById('adminLayout').classList.contains('visible')) return;
+      try {
+        const data = await api('/api/enquiries');
+        enquiriesCache = Array.isArray(data.enquiries) ? data.enquiries : [];
+        renderEnquiries();
         updateDashboardStats();
-        showToast('Enquiry marked as replied.');
+      } catch (error) {
+        showToast(error.message || 'Could not load enquiries.', true);
       }
     }
 
-    function deleteEnquiry(index) {
-      if (!confirm('Delete this enquiry?')) return;
-      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
-      enquiries.splice(index, 1);
-      localStorage.setItem('enquiries', JSON.stringify(enquiries));
-      loadEnquiries();
-      updateDashboardStats();
-      showToast('Enquiry deleted.');
+    async function markReplied(id) {
+      try {
+        const result = await api('/api/enquiries', {
+          method: 'PATCH',
+          body: { id, status: 'replied' }
+        });
+        enquiriesCache = result.enquiries || enquiriesCache;
+        renderEnquiries();
+        updateDashboardStats();
+        showToast('Enquiry marked as replied.');
+      } catch (error) {
+        showToast(error.message || 'Could not update enquiry.', true);
+      }
     }
 
-    function clearEnquiries() {
+    async function deleteEnquiry(id) {
+      if (!confirm('Delete this enquiry?')) return;
+      try {
+        const result = await api(`/api/enquiries?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        enquiriesCache = result.enquiries || [];
+        renderEnquiries();
+        updateDashboardStats();
+        showToast('Enquiry deleted.');
+      } catch (error) {
+        showToast(error.message || 'Could not delete enquiry.', true);
+      }
+    }
+
+    async function clearEnquiries() {
       if (!confirm('Clear ALL enquiries? This cannot be undone.')) return;
-      localStorage.removeItem('enquiries');
-      loadEnquiries();
-      updateDashboardStats();
-      showToast('All enquiries cleared.');
+      try {
+        const result = await api('/api/enquiries?all=true', { method: 'DELETE' });
+        enquiriesCache = result.enquiries || [];
+        renderEnquiries();
+        updateDashboardStats();
+        showToast('All enquiries cleared.');
+      } catch (error) {
+        showToast(error.message || 'Could not clear enquiries.', true);
+      }
     }
 
     // ==================== DASHBOARD STATS ====================
     function updateDashboardStats() {
-      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
-      document.getElementById('statEnquiries').textContent = enquiries.length;
+      document.getElementById('statEnquiries').textContent = enquiriesCache.length;
 
-      const pending = enquiries.filter(e => e.status !== 'replied').length;
+      const pending = enquiriesCache.filter((e) => e.status !== 'replied').length;
       document.getElementById('statPending').textContent = pending;
 
-      // Simulated revenue based on replied enquiries
-      const replied = enquiries.filter(e => e.status === 'replied').length;
-      const revenue = replied * 3000;
+      // Revenue estimate based on replied enquiries and the current promo price.
+      const replied = enquiriesCache.filter((e) => e.status === 'replied').length;
+      const promoPrice = Number((settingsCache.general && settingsCache.general.promoPrice) || 3000) || 0;
+      const revenue = replied * promoPrice;
       document.getElementById('statRevenue').textContent = `₦${revenue.toLocaleString()}`;
       document.getElementById('statStudents').textContent = replied;
     }
 
-    // ==================== RECORD ENQUIRY FROM MAIN SITE ====================
-    // This function can be called from the main website to save an enquiry
-    window.recordEnquiry = function(name, phone, service) {
-      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
-      enquiries.unshift({
-        date: new Date().toISOString().split('T')[0],
-        name: name,
-        phone: phone,
-        service: service,
-        status: 'pending'
-      });
-      localStorage.setItem('enquiries', JSON.stringify(enquiries));
-      loadEnquiries();
-      updateDashboardStats();
-    };
-
     // ==================== INITIAL LOAD ====================
-    // Listen for storage changes from other tabs (main site recording enquiries)
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'enquiries') {
+    // Refresh enquiries periodically while the admin panel is open.
+    setInterval(() => {
+      if (!document.hidden && document.getElementById('adminLayout').classList.contains('visible')) {
         loadEnquiries();
-        updateDashboardStats();
       }
-    });
+    }, 30000);
 
-    console.log('Admin Panel ready. Password is set in the script.');
+    checkSession();
   </script>
 </body>
 </html>

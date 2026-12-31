@@ -659,7 +659,7 @@
     <div class="container nav">
       <div class="brand-wrapper">
         <img src="logo.jpeg" alt="Sir Jay JAMB Services Logo" class="brand-logo">
-        <div class="brand">
+        <div class="brand" id="brandTitle">
           SIR JAY <span>JAMB</span>
           <span class="brand-sub">SERVICES</span>
         </div>
@@ -685,8 +685,8 @@
             <span>Trusted JAMB preparation partner</span>
           </div>
           <div class="eyebrow">Prepare with purpose • JAMB 2027</div>
-          <h1>Your admission journey starts with the right preparation.</h1>
-          <p>Get structured JAMB tutorials, practice questions, and guidance from Sir Jay. Learn consistently, test your knowledge, and prepare with confidence — now with seamless Paystack payments.</p>
+          <h1 id="heroHeadline">Your admission journey starts with the right preparation.</h1>
+          <p id="heroSubtext">Get structured JAMB tutorials, practice questions, and guidance from Sir Jay. Learn consistently, test your knowledge, and prepare with confidence — now with seamless Paystack payments.</p>
           <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px;">
             <a href="#tutorials" class="btn btn-primary"><i class="fas fa-graduation-cap"></i> Explore tutorials</a>
             <a href="#assistance" class="btn btn-outline-light"><i class="fas fa-headset"></i> Get JAMB assistance</a>
@@ -713,7 +713,7 @@
           <h2>Private JAMB tutorials</h2>
           <p>Choose a learning package and get access to lessons after your payment is confirmed via Paystack.</p>
         </div>
-        <div class="cards-grid">
+        <div class="cards-grid" id="tutorialsGrid">
           <!-- Card 1 -->
           <div class="card">
             <div class="card-icon">📚</div>
@@ -844,26 +844,26 @@
             <div class="contact-item">
               <i class="fab fa-whatsapp"></i>
               <span><strong>WhatsApp:</strong> 
-                <a href="https://wa.me/2349022159796" target="_blank">+234 902 215 9796</a> or 
-                <a href="https://wa.me/2349154394285" target="_blank">+234 915 439 4285</a>
+                <a id="waLink1" href="https://wa.me/2349022159796" target="_blank">+234 902 215 9796</a><span id="wa2Wrap"> or 
+                <a id="waLink2" href="https://wa.me/2349154394285" target="_blank">+234 915 439 4285</a></span>
               </span>
             </div>
             <div class="contact-item">
               <i class="fab fa-telegram"></i>
               <span><strong>Telegram:</strong> 
-                <a href="https://t.me/jaysmoy" target="_blank">@jaysmoy</a>
+                <a id="telegramLink" href="https://t.me/jaysmoy" target="_blank">@jaysmoy</a>
               </span>
             </div>
             <div class="contact-item">
               <i class="fab fa-whatsapp"></i>
               <span><strong>WhatsApp Channel:</strong> 
-                <a href="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" target="_blank">Join Channel</a>
+                <a id="waChannelLink" href="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" target="_blank">Join Channel</a>
               </span>
             </div>
             <div class="contact-item">
               <i class="fas fa-envelope"></i>
               <span><strong>Email:</strong> 
-                <a href="mailto:support@sirjayjamb.com">support@sirjayjamb.com</a>
+                <a id="supportEmailLink" href="mailto:support@sirjayjamb.com">support@sirjayjamb.com</a>
               </span>
             </div>
           </div>
@@ -934,56 +934,347 @@
           <img src="logo.jpeg" alt="Sir Jay JAMB Services Logo" class="footer-logo">
           <div class="brand" style="color: white;">SIR JAY <span>JAMB</span></div>
         </div>
-        <p style="max-width: 300px;">Prepare smart. Practise consistently. Move closer to your admission goal.</p>
+        <p id="footerAbout" style="max-width: 300px;">Prepare smart. Practise consistently. Move closer to your admission goal.</p>
       </div>
       <div class="footer-links">
-        <a href="https://wa.me/2349022159796" target="_blank"><i class="fab fa-whatsapp"></i> +234 902 215 9796</a>
-        <a href="https://wa.me/2349154394285" target="_blank"><i class="fab fa-whatsapp"></i> +234 915 439 4285</a>
-        <a href="https://t.me/jaysmoy" target="_blank"><i class="fab fa-telegram"></i> @jaysmoy</a>
-        <a href="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp Channel</a>
-        <a href="mailto:support@sirjayjamb.com"><i class="fas fa-envelope"></i> support@sirjayjamb.com</a>
+        <a id="footerWa1" href="https://wa.me/2349022159796" target="_blank"><i class="fab fa-whatsapp"></i> +234 902 215 9796</a>
+        <a id="footerWa2" href="https://wa.me/2349154394285" target="_blank"><i class="fab fa-whatsapp"></i> +234 915 439 4285</a>
+        <a id="footerTelegram" href="https://t.me/jaysmoy" target="_blank"><i class="fab fa-telegram"></i> @jaysmoy</a>
+        <a id="footerChannel" href="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp Channel</a>
+        <a id="footerEmail" href="mailto:support@sirjayjamb.com"><i class="fas fa-envelope"></i> support@sirjayjamb.com</a>
       </div>
       <p style="max-width: 320px;">© 2026 Sir Jay JAMB Services. All rights reserved.
     </div>
   </footer>
 
   <script>
-    // ==================== CONFIGURATION ====================
-    // Primary WhatsApp number (international format, no + or spaces)
-    const WHATSAPP_NUMBER = "2349022159796";
+    // ==================== DEFAULTS (overridden live by the admin panel) ====================
+    const DEFAULT_SETTINGS = {
+      general: {
+        siteTitle: 'Sir Jay JAMB Services',
+        heroHeadline: 'Your admission journey starts with the right preparation.',
+        heroSubtext: 'Get structured JAMB tutorials, practice questions, and guidance from Sir Jay. Learn consistently, test your knowledge, and prepare with confidence — now with seamless Paystack payments.',
+        promoPrice: '3000',
+        showPromo: 'yes'
+      },
+      payment: {
+        paystackPublicKey: 'pk_live_456f9eef46c22ffa9c1f16d000f008926ca5c043',
+        currency: 'NGN',
+        enablePayments: 'yes',
+        refPrefix: 'SJ_'
+      },
+      contact: {
+        whatsappNumber: '2349022159796',
+        whatsappNumber2: '2349154394285',
+        displayPhone: '+234 902 215 9796',
+        displayPhone2: '+234 915 439 4285',
+        telegramHandle: '@jaysmoy',
+        telegramLink: 'https://t.me/jaysmoy',
+        whatsappChannel: 'https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41',
+        supportEmail: 'support@sirjayjamb.com'
+      },
+      content: {
+        faq1q: 'How do I get access to the private tutorials?',
+        faq1a: 'Send an enquiry, confirm the current package and payment instructions, then receive access after payment is verified. You can also pay directly via Paystack on this page.',
+        faq2q: 'Will I get access immediately after paying?',
+        faq2a: "Access is granted after the administrator confirms your payment. We are working to automate this step through Paystack's payment verification system.",
+        faq3q: 'Does JAMB assistance guarantee admission or a particular score?',
+        faq3a: 'No. No service can honestly guarantee a JAMB score or admission. We provide guidance and support; results depend on the candidate and official admission decisions.',
+        footerAbout: 'Prepare smart. Practise consistently. Move closer to your admission goal.'
+      }
+    };
 
-    // Paystack LIVE public key (safe to expose in client-side code)
-    const PAYSTACK_PUBLIC_KEY = "pk_live_456f9eef46c22ffa9c1f16d000f008926ca5c043";
+    const DEFAULT_PACKAGES = [
+      {
+        id: 'pkg_tutorial',
+        name: 'Private Tutorial Access',
+        price: 3000,
+        priceLabel: '',
+        description: 'Structured lessons across your selected JAMB subjects, with explanations and topic-by-topic guidance.',
+        icon: '📚',
+        status: 'active'
+      },
+      {
+        id: 'pkg_cbt',
+        name: 'CBT Practice & Mock Tests',
+        price: null,
+        priceLabel: 'Included',
+        description: 'Practise with objective questions, check your performance and identify topics that need more attention.',
+        icon: '📝',
+        status: 'active'
+      },
+      {
+        id: 'pkg_support',
+        name: 'Focused Learning Support',
+        price: null,
+        priceLabel: 'Enquire',
+        description: 'Get help understanding difficult topics and build a steady preparation routine.',
+        icon: '🎯',
+        status: 'enquiry'
+      }
+    ];
+
+    let siteSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    let sitePackages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+
+    function escapeHtml(value) {
+      return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el && value !== undefined && value !== null && value !== '') {
+        el.textContent = value;
+      }
+    }
+
+    function currencySymbol() {
+      const currency = (siteSettings.payment && siteSettings.payment.currency) || 'NGN';
+      return { NGN: '₦', USD: '$', GHS: '₵' }[currency] || '₦';
+    }
+
+    function formatAmount(amount) {
+      const num = Number(amount) || 0;
+      return `${currencySymbol()}${num.toLocaleString('en-NG')}`;
+    }
+
+    // ==================== APPLY SETTINGS TO THE PAGE ====================
+    function applySettings() {
+      const general = siteSettings.general || {};
+      const contact = siteSettings.contact || {};
+      const content = siteSettings.content || {};
+
+      if (general.siteTitle) {
+        document.title = general.siteTitle;
+        const brand = document.getElementById('brandTitle');
+        if (brand) {
+          const escapedTitle = escapeHtml(general.siteTitle);
+          brand.innerHTML = escapedTitle.replace(/JAMB/i, (match) => `<span>${match}</span>`);
+        }
+      }
+      setText('heroHeadline', general.heroHeadline);
+      setText('heroSubtext', general.heroSubtext);
+
+      // Contact details
+      const wa1 = contact.whatsappNumber || '';
+      const wa2 = contact.whatsappNumber2 || '';
+      const waLink1 = document.getElementById('waLink1');
+      if (waLink1 && wa1) {
+        waLink1.href = `https://wa.me/${wa1}`;
+        waLink1.textContent = contact.displayPhone || `+${wa1}`;
+      }
+      const wa2Wrap = document.getElementById('wa2Wrap');
+      const waLink2 = document.getElementById('waLink2');
+      if (wa2Wrap) {
+        if (wa2) {
+          wa2Wrap.style.display = '';
+          if (waLink2) {
+            waLink2.href = `https://wa.me/${wa2}`;
+            waLink2.textContent = contact.displayPhone2 || `+${wa2}`;
+          }
+        } else {
+          wa2Wrap.style.display = 'none';
+        }
+      }
+
+      const telegramLink = document.getElementById('telegramLink');
+      if (telegramLink) {
+        if (contact.telegramLink) telegramLink.href = contact.telegramLink;
+        telegramLink.textContent = contact.telegramHandle || contact.telegramLink || '@jaysmoy';
+      }
+      const channelLink = document.getElementById('waChannelLink');
+      if (channelLink && contact.whatsappChannel) channelLink.href = contact.whatsappChannel;
+      const emailLink = document.getElementById('supportEmailLink');
+      if (emailLink && contact.supportEmail) {
+        emailLink.href = `mailto:${contact.supportEmail}`;
+        emailLink.textContent = contact.supportEmail;
+      }
+
+      // Footer
+      const footerWa1 = document.getElementById('footerWa1');
+      if (footerWa1 && wa1) {
+        footerWa1.href = `https://wa.me/${wa1}`;
+        footerWa1.innerHTML = `<i class="fab fa-whatsapp"></i> ${escapeHtml(contact.displayPhone || `+${wa1}`)}`;
+      }
+      const footerWa2 = document.getElementById('footerWa2');
+      if (footerWa2) {
+        if (wa2) {
+          footerWa2.style.display = '';
+          footerWa2.href = `https://wa.me/${wa2}`;
+          footerWa2.innerHTML = `<i class="fab fa-whatsapp"></i> ${escapeHtml(contact.displayPhone2 || `+${wa2}`)}`;
+        } else {
+          footerWa2.style.display = 'none';
+        }
+      }
+      const footerTelegram = document.getElementById('footerTelegram');
+      if (footerTelegram) {
+        if (contact.telegramLink) footerTelegram.href = contact.telegramLink;
+        footerTelegram.innerHTML = `<i class="fab fa-telegram"></i> ${escapeHtml(contact.telegramHandle || '@jaysmoy')}`;
+      }
+      const footerChannel = document.getElementById('footerChannel');
+      if (footerChannel && contact.whatsappChannel) footerChannel.href = contact.whatsappChannel;
+      const footerEmail = document.getElementById('footerEmail');
+      if (footerEmail && contact.supportEmail) {
+        footerEmail.href = `mailto:${contact.supportEmail}`;
+        footerEmail.innerHTML = `<i class="fas fa-envelope"></i> ${escapeHtml(contact.supportEmail)}`;
+      }
+      setText('footerAbout', content.footerAbout);
+
+      // FAQs (first three are editable in the admin panel)
+      const faqItems = document.querySelectorAll('.faq details');
+      const faqs = [
+        [content.faq1q, content.faq1a],
+        [content.faq2q, content.faq2a],
+        [content.faq3q, content.faq3a]
+      ];
+      faqs.forEach(([question, answer], index) => {
+        const item = faqItems[index];
+        if (!item) return;
+        const summary = item.querySelector('summary');
+        const answerEl = item.querySelector('p');
+        if (summary && question) summary.textContent = question;
+        if (answerEl && answer) answerEl.textContent = answer;
+      });
+
+      renderPackages();
+    }
+
+    // ==================== TUTORIAL PACKAGES ====================
+    function renderPackages() {
+      const grid = document.getElementById('tutorialsGrid');
+      if (!grid || !Array.isArray(sitePackages) || sitePackages.length === 0) return;
+
+      const promo = (siteSettings.general && siteSettings.general.showPromo) === 'yes';
+      const paymentsPaused = (siteSettings.payment && siteSettings.payment.enablePayments) === 'no';
+
+      grid.innerHTML = sitePackages.map((pkg, index) => {
+        const hasPrice = typeof pkg.price === 'number' && Number.isFinite(pkg.price) && pkg.price > 0;
+        const name = escapeHtml(pkg.name || 'Package');
+        const description = escapeHtml(pkg.description || '');
+        const icon = escapeHtml(pkg.icon || '📘');
+        const id = escapeHtml(pkg.id || '');
+        const label = String(pkg.priceLabel || '').toLowerCase();
+
+        const priceHtml = hasPrice
+          ? `${escapeHtml(formatAmount(pkg.price))}${promo && index === 0 ? ' <small>/ promo price</small>' : ''}`
+          : escapeHtml(pkg.priceLabel || 'Enquire');
+
+        let subText = 'Tell us your subjects and areas of difficulty.';
+        let buttons = `
+          <button class="btn btn-paystack" style="background: #64748b;" data-action="enquire" data-package-id="${id}">
+            <i class="fas fa-comment"></i> Get started
+          </button>`;
+
+        if (hasPrice && pkg.status !== 'enquiry') {
+          subText = 'Confirm current price before payment.';
+          buttons = `
+            <button class="btn btn-paystack" data-action="pay" data-package-id="${id}" ${paymentsPaused ? 'disabled style="background:#94a3b8;cursor:not-allowed;"' : ''}>
+              <i class="fas fa-credit-card"></i> ${paymentsPaused ? 'Payments paused' : `Pay ${escapeHtml(formatAmount(pkg.price))}`}
+            </button>
+            <button class="btn btn-outline-light" style="background: #f1f5f9; color: #1e3a8a; margin-top: 8px;" data-action="enquire" data-package-id="${id}">
+              Enquire first
+            </button>`;
+        } else if (label.includes('included')) {
+          subText = 'Availability depends on your selected package.';
+          buttons = `
+            <button class="btn btn-paystack" style="background: #64748b;" data-action="enquire" data-package-id="${id}">
+              <i class="fas fa-info-circle"></i> Ask about access
+            </button>`;
+        }
+
+        return `
+          <div class="card">
+            <div class="card-icon">${icon}</div>
+            <h3>${name}</h3>
+            <p>${description}</p>
+            <div class="price">${priceHtml}</div>
+            <div class="small" style="color: var(--muted); font-size: 0.8rem;">${subText}</div>
+            ${buttons}
+          </div>`;
+      }).join('');
+    }
+
+    async function loadSiteData() {
+      try {
+        const response = await fetch('/api/settings', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+        const data = await response.json();
+
+        if (data.settings) {
+          for (const type of Object.keys(DEFAULT_SETTINGS)) {
+            siteSettings[type] = { ...DEFAULT_SETTINGS[type], ...(data.settings[type] || {}) };
+          }
+        }
+        if (Array.isArray(data.packages) && data.packages.length > 0) {
+          sitePackages = data.packages;
+        }
+      } catch (error) {
+        console.warn('Using default site settings:', error);
+      }
+      applySettings();
+    }
 
     // ==================== HELPER FUNCTIONS ====================
     function setInterest(value) {
       const interestSelect = document.getElementById('interest');
-      if (interestSelect) {
-        interestSelect.value = value;
+      if (!interestSelect) return;
+      let option = Array.from(interestSelect.options).find(
+        (opt) => opt.value === value || opt.textContent === value
+      );
+      if (!option) {
+        option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        interestSelect.appendChild(option);
       }
+      interestSelect.value = option.value;
     }
 
     function sendWhatsApp(e, preset) {
       e.preventDefault();
       let n, p, s, m;
       if (preset === 'JAMB Assistance') {
-        n = document.getElementById('assistName').value;
-        p = document.getElementById('assistPhone').value;
+        n = document.getElementById('assistName').value.trim();
+        p = document.getElementById('assistPhone').value.trim();
+        const need = document.getElementById('assistNeed') ? document.getElementById('assistNeed').value : '';
+        const details = document.getElementById('assistMsg').value.trim();
         s = 'JAMB Assistance';
-        m = document.getElementById('assistMsg').value;
+        m = [need, details].filter(Boolean).join(' — ');
       } else {
-        n = document.getElementById('name').value;
-        p = document.getElementById('phone').value;
+        n = document.getElementById('name').value.trim();
+        p = document.getElementById('phone').value.trim();
         s = document.getElementById('interest').value;
-        m = document.getElementById('message').value;
+        m = document.getElementById('message').value.trim();
       }
+
+      // Save the enquiry on the server so it shows up in the admin panel.
+      fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: n, phone: p, service: s, message: m }),
+        keepalive: true
+      }).catch((error) => console.warn('Could not save enquiry:', error));
+
+      const waNumber = (siteSettings.contact && siteSettings.contact.whatsappNumber) || '2349022159796';
       const text = `Hello Sir Jay, my name is ${n}. My WhatsApp number is ${p}. I am interested in: ${s}. ${m}`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     // ==================== PAYSTACK INTEGRATION ====================
     function payWithPaystack(planName, amount) {
-      // Get user details before payment
+      const payment = siteSettings.payment || {};
+      if (payment.enablePayments === 'no') {
+        alert('Online payments are temporarily disabled. Please send an enquiry instead.');
+        return;
+      }
+      const paystackKey = payment.paystackPublicKey;
+      if (!paystackKey) {
+        alert('Payment is not configured yet. Please contact us on WhatsApp.');
+        return;
+      }
+
       let email = prompt("Please enter your email for payment receipt:", "student@example.com");
       if (!email) return;
 
@@ -993,12 +1284,16 @@
       let phone = prompt("Please enter your phone number:", "");
       if (!phone) phone = "";
 
+      const currency = payment.currency || 'NGN';
+      const prefix = payment.refPrefix || 'SJ_';
+      const waNumber = (siteSettings.contact && siteSettings.contact.whatsappNumber) || '2349022159796';
+
       const handler = PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY,
+        key: paystackKey,
         email: email,
-        amount: amount * 100, // Paystack uses kobo
-        currency: 'NGN',
-        ref: 'SJ_' + Math.floor((Math.random() * 1000000000) + 1),
+        amount: Math.round(Number(amount) * 100), // Paystack uses the lowest currency unit
+        currency: currency,
+        ref: prefix + Math.floor((Math.random() * 1000000000) + 1),
         metadata: {
           custom_fields: [
             { display_name: "Customer Name", variable_name: "customer_name", value: name },
@@ -1008,8 +1303,8 @@
         },
         callback: function(response) {
           alert(`Payment successful! Reference: ${response.reference}\n\nYou will receive access details shortly. Thank you!`);
-          const text = `Hello Sir Jay, I just paid ₦${amount} for ${planName}. My name is ${name}, email: ${email}, phone: ${phone}. Payment reference: ${response.reference}`;
-          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+          const text = `Hello Sir Jay, I just paid ${formatAmount(amount)} for ${planName}. My name is ${name}, email: ${email}, phone: ${phone}. Payment reference: ${response.reference}`;
+          window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank');
         },
         onClose: function() {
           alert('Payment window closed. You can try again anytime.');
@@ -1018,12 +1313,32 @@
       handler.openIframe();
     }
 
+    // Package card buttons (event delegation)
+    const tutorialsGrid = document.getElementById('tutorialsGrid');
+    if (tutorialsGrid) {
+      tutorialsGrid.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const pkg = sitePackages.find((item) => item.id === button.dataset.packageId);
+        if (!pkg) return;
+        if (button.dataset.action === 'pay') {
+          payWithPaystack(pkg.name, pkg.price);
+        } else {
+          setInterest(pkg.name);
+          const contactSection = document.getElementById('contact');
+          if (contactSection) contactSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    }
+
     // Close mobile menu when a link is clicked
     document.querySelectorAll('.nav-links a').forEach(link => {
       link.addEventListener('click', () => {
         document.querySelector('.nav-links').classList.remove('open');
       });
     });
+
+    loadSiteData();
   </script>
 </body>
 </html>
