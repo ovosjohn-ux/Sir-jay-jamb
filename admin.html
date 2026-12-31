@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sir Jay JAMB Services | Admin Panel</title>
-  <!-- Google Fonts & Font Awesome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
@@ -40,10 +39,120 @@
       line-height: 1.6;
     }
 
-    /* Layout */
-    .admin-layout {
+    /* Login Screen */
+    .login-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--navy);
       display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 24px;
+    }
+
+    .login-box {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+    }
+
+    .login-box .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-box .logo i {
+      font-size: 2.8rem;
+      color: var(--blue);
+      background: #e0e7ff;
+      padding: 16px;
+      border-radius: 20px;
+    }
+
+    .login-box h2 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .login-box p {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    .login-box .form-group {
+      margin-bottom: 18px;
+    }
+
+    .login-box label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #d1d9e6;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border 0.2s;
+    }
+
+    .login-box input:focus {
+      outline: none;
+      border-color: var(--blue-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .login-box .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+
+    .login-box .btn-login:hover {
+      background: #1a2f6e;
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    /* Admin Layout */
+    .admin-layout {
+      display: none;
       min-height: 100vh;
+    }
+
+    .admin-layout.visible {
+      display: flex;
     }
 
     /* Sidebar */
@@ -121,6 +230,11 @@
     .sidebar-footer a {
       color: var(--gold);
       text-decoration: none;
+      cursor: pointer;
+    }
+
+    .sidebar-footer a:hover {
+      text-decoration: underline;
     }
 
     /* Main content */
@@ -398,49 +512,6 @@
       color: #1e40af;
     }
 
-    /* Toggle switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 48px;
-      height: 26px;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: #cbd5e1;
-      transition: 0.2s;
-      border-radius: 40px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: 0.2s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider {
-      background-color: var(--success);
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(22px);
-    }
-
     /* Toast notification */
     .toast {
       position: fixed;
@@ -470,39 +541,6 @@
     .toast i {
       color: var(--success);
       font-size: 1.2rem;
-    }
-
-    /* Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-    }
-
-    .modal {
-      background: white;
-      border-radius: var(--radius);
-      padding: 32px;
-      max-width: 520px;
-      width: 90%;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
-    }
-
-    .modal h3 {
-      font-size: 1.3rem;
-      margin-bottom: 12px;
-      color: var(--navy);
-    }
-
-    .modal .modal-actions {
-      display: flex;
-      gap: 12px;
-      justify-content: flex-end;
-      margin-top: 24px;
     }
 
     /* Section visibility */
@@ -574,12 +612,11 @@
         padding: 20px;
       }
 
-      .modal {
-        padding: 24px;
+      .login-box {
+        padding: 28px;
       }
     }
 
-    /* Helper */
     .text-muted {
       color: var(--muted);
       font-size: 0.85rem;
@@ -600,7 +637,31 @@
 </head>
 <body>
 
-  <div class="admin-layout">
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="logo">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <h2>Admin Login</h2>
+      <p>Enter your password to access the control panel.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+        <div class="login-error" id="loginError">
+          <i class="fas fa-exclamation-circle"></i> Incorrect password. Please try again.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="admin-layout" id="adminLayout">
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">SIR JAY <span>ADMIN</span></div>
@@ -630,12 +691,12 @@
       <div class="sidebar-footer">
         <p>Logged in as <strong>Admin</strong></p>
         <p style="margin-top: 6px;"><a href="index.html" target="_blank"><i class="fas fa-external-link-alt"></i> View Website</a></p>
+        <p style="margin-top: 6px;"><a onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></p>
       </div>
     </aside>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
-      <!-- Top bar -->
       <div class="top-bar">
         <div class="flex items-center gap-2">
           <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
@@ -649,34 +710,34 @@
         </div>
       </div>
 
-      <!-- ==================== DASHBOARD SECTION ==================== -->
+      <!-- ==================== DASHBOARD ==================== -->
       <div class="admin-section active" id="section-dashboard">
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-users"></i></div>
             <div class="stat-info">
-              <h3 id="statEnquiries">12</h3>
+              <h3 id="statEnquiries">0</h3>
               <p>Total Enquiries</p>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
             <div class="stat-info">
-              <h3 id="statRevenue">₦36,000</h3>
-              <p>Revenue (Demo)</p>
+              <h3 id="statRevenue">₦0</h3>
+              <p>Revenue (Tracked)</p>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
             <div class="stat-info">
-              <h3 id="statStudents">8</h3>
+              <h3 id="statStudents">0</h3>
               <p>Active Students</p>
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-icon"><i class="fas fa-clock"></i></div>
             <div class="stat-info">
-              <h3>3</h3>
+              <h3 id="statPending">0</h3>
               <p>Pending Payments</p>
             </div>
           </div>
@@ -684,7 +745,7 @@
 
         <div class="panel">
           <h2>Quick Overview</h2>
-          <p class="panel-desc">Welcome to your admin panel. Here you can manage all aspects of the Sir Jay JAMB Services website.</p>
+          <p class="panel-desc">Welcome to your admin panel. All settings are saved locally in your browser and will persist across sessions.</p>
           <div class="form-row">
             <div>
               <h4 style="margin-bottom: 12px; font-size: 1rem;">Recent Enquiries</h4>
@@ -692,10 +753,8 @@
                 <thead>
                   <tr><th>Name</th><th>Service</th><th>Status</th></tr>
                 </thead>
-                <tbody>
-                  <tr><td>John Doe</td><td>Private Tutorials</td><td><span class="badge badge-warning">Pending</span></td></tr>
-                  <tr><td>Jane Smith</td><td>JAMB Assistance</td><td><span class="badge badge-success">Replied</span></td></tr>
-                  <tr><td>Mike Johnson</td><td>CBT Practice</td><td><span class="badge badge-info">New</span></td></tr>
+                <tbody id="recentEnquiriesTable">
+                  <tr><td colspan="3" style="text-align: center; color: var(--muted);">No enquiries yet</td></tr>
                 </tbody>
               </table>
             </div>
@@ -704,14 +763,14 @@
               <div style="display: flex; flex-direction: column; gap: 12px;">
                 <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
                   <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Paystack Integration</span>
-                  <span class="badge badge-success">Active</span>
+                  <span class="badge badge-success">Live</span>
                 </div>
                 <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
                   <span><i class="fas fa-check-circle" style="color: var(--success);"></i> WhatsApp Integration</span>
                   <span class="badge badge-success">Active</span>
                 </div>
                 <div class="flex justify-between items-center" style="padding: 12px; background: #f8fafc; border-radius: 12px;">
-                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Website Online</span>
+                  <span><i class="fas fa-check-circle" style="color: var(--success);"></i> Admin Panel</span>
                   <span class="badge badge-success">Live</span>
                 </div>
               </div>
@@ -720,12 +779,12 @@
         </div>
       </div>
 
-      <!-- ==================== GENERAL SETTINGS SECTION ==================== -->
+      <!-- ==================== GENERAL SETTINGS ==================== -->
       <div class="admin-section" id="section-general">
         <div class="panel">
           <h2>General Settings</h2>
           <p class="panel-desc">Control the core settings of your website.</p>
-          <form id="generalForm" onsubmit="saveSettings(event, 'general')">
+          <form onsubmit="saveSettings(event, 'general')">
             <div class="form-group">
               <label>Website Title</label>
               <input type="text" id="siteTitle" value="Sir Jay JAMB Services" placeholder="Website title">
@@ -757,11 +816,11 @@
         </div>
       </div>
 
-      <!-- ==================== TUTORIALS SECTION ==================== -->
+      <!-- ==================== TUTORIALS ==================== -->
       <div class="admin-section" id="section-tutorials">
         <div class="panel">
           <h2>Tutorials & Pricing</h2>
-          <p class="panel-desc">Manage your tutorial packages, prices, and features.</p>
+          <p class="panel-desc">Manage your tutorial packages and prices.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -772,24 +831,24 @@
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="packagesTable">
                 <tr>
                   <td><strong>Private Tutorial Access</strong></td>
                   <td>₦3,000</td>
                   <td><span class="badge badge-success">Active</span></td>
-                  <td><button class="btn btn-sm btn-outline" onclick="editPackage('Private Tutorial Access')">Edit</button></td>
+                  <td><button class="btn btn-sm btn-outline" onclick="editPackage(this)">Edit</button></td>
                 </tr>
                 <tr>
                   <td><strong>CBT Practice & Mock Tests</strong></td>
                   <td>Included</td>
                   <td><span class="badge badge-success">Active</span></td>
-                  <td><button class="btn btn-sm btn-outline" onclick="editPackage('CBT Practice')">Edit</button></td>
+                  <td><button class="btn btn-sm btn-outline" onclick="editPackage(this)">Edit</button></td>
                 </tr>
                 <tr>
                   <td><strong>Focused Learning Support</strong></td>
                   <td>Enquire</td>
                   <td><span class="badge badge-warning">Enquiry</span></td>
-                  <td><button class="btn btn-sm btn-outline" onclick="editPackage('Focused Support')">Edit</button></td>
+                  <td><button class="btn btn-sm btn-outline" onclick="editPackage(this)">Edit</button></td>
                 </tr>
               </tbody>
             </table>
@@ -818,21 +877,16 @@
         </div>
       </div>
 
-      <!-- ==================== PAYMENTS SECTION ==================== -->
+      <!-- ==================== PAYMENTS ==================== -->
       <div class="admin-section" id="section-payments">
         <div class="panel">
           <h2>Payment Settings</h2>
-          <p class="panel-desc">Configure your Paystack integration and payment options.</p>
-          <form id="paymentForm" onsubmit="saveSettings(event, 'payment')">
+          <p class="panel-desc">Configure your Paystack integration.</p>
+          <form onsubmit="saveSettings(event, 'payment')">
             <div class="form-group">
               <label>Paystack Public Key</label>
-              <input type="text" id="paystackPublicKey" value="pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" placeholder="pk_test_...">
-              <small>Get this from your Paystack dashboard. Use test key for testing.</small>
-            </div>
-            <div class="form-group">
-              <label>Paystack Secret Key</label>
-              <input type="password" id="paystackSecretKey" value="sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" placeholder="sk_test_...">
-              <small>Keep this secret. Never expose in client-side code.</small>
+              <input type="text" id="paystackPublicKey" value="pk_live_456f9eef46c22ffa9c1f16d000f008926ca5c043" placeholder="pk_live_...">
+              <small>Your live public key from Paystack dashboard. Safe to expose in client-side code.</small>
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -851,75 +905,104 @@
                 </select>
               </div>
             </div>
+            <div class="form-group">
+              <label>Payment Reference Prefix</label>
+              <input type="text" id="refPrefix" value="SJ_" placeholder="SJ_">
+              <small>Prefix for unique payment references.</small>
+            </div>
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Payment Settings</button>
           </form>
         </div>
       </div>
 
-      <!-- ==================== CONTACT SECTION ==================== -->
+      <!-- ==================== CONTACT ==================== -->
       <div class="admin-section" id="section-contact">
         <div class="panel">
           <h2>Contact Details</h2>
           <p class="panel-desc">Update how students can reach you.</p>
-          <form id="contactForm" onsubmit="saveSettings(event, 'contact')">
+          <form onsubmit="saveSettings(event, 'contact')">
             <div class="form-group">
-              <label>WhatsApp Number</label>
-              <input type="text" id="whatsappNumber" value="2348000000000" placeholder="2348012345678">
-              <small>International format without + or spaces. Example: 2348012345678</small>
+              <label>Primary WhatsApp Number</label>
+              <input type="text" id="whatsappNumber" value="2349022159796" placeholder="2348012345678">
+              <small>International format without + or spaces. This is used for form submissions.</small>
             </div>
             <div class="form-group">
-              <label>Display Phone Number</label>
-              <input type="text" id="displayPhone" value="+234 800 000 0000" placeholder="+234 800 000 0000">
+              <label>Secondary WhatsApp Number (optional)</label>
+              <input type="text" id="whatsappNumber2" value="2349154394285" placeholder="2348012345678">
+            </div>
+            <div class="form-group">
+              <label>Display Phone Number 1</label>
+              <input type="text" id="displayPhone" value="+234 902 215 9796" placeholder="+234 800 000 0000">
+            </div>
+            <div class="form-group">
+              <label>Display Phone Number 2</label>
+              <input type="text" id="displayPhone2" value="+234 915 439 4285" placeholder="+234 800 000 0000">
+            </div>
+            <div class="form-group">
+              <label>Telegram Handle</label>
+              <input type="text" id="telegramHandle" value="@jaysmoy" placeholder="@yourhandle">
+            </div>
+            <div class="form-group">
+              <label>Telegram Link</label>
+              <input type="text" id="telegramLink" value="https://t.me/jaysmoy" placeholder="https://t.me/yourhandle">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp Channel Link</label>
+              <input type="text" id="whatsappChannel" value="https://whatsapp.com/channel/0029VbCDOT01NCrYT3VzsG41" placeholder="https://whatsapp.com/channel/...">
             </div>
             <div class="form-group">
               <label>Support Email</label>
               <input type="email" id="supportEmail" value="support@sirjayjamb.com" placeholder="support@example.com">
-            </div>
-            <div class="form-group">
-              <label>Physical Address (optional)</label>
-              <input type="text" id="address" value="Lagos, Nigeria" placeholder="City, State">
             </div>
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Contact Details</button>
           </form>
         </div>
       </div>
 
-      <!-- ==================== CONTENT SECTION ==================== -->
+      <!-- ==================== CONTENT ==================== -->
       <div class="admin-section" id="section-content">
         <div class="panel">
           <h2>Content & FAQs</h2>
           <p class="panel-desc">Manage the text content on your website.</p>
-          <form id="contentForm" onsubmit="saveSettings(event, 'content')">
+          <form onsubmit="saveSettings(event, 'content')">
             <div class="form-group">
               <label>FAQ 1 - Question</label>
-              <input type="text" value="How do I get access to the private tutorials?" placeholder="Question">
+              <input type="text" id="faq1q" value="How do I get access to the private tutorials?" placeholder="Question">
             </div>
             <div class="form-group">
               <label>FAQ 1 - Answer</label>
-              <textarea placeholder="Answer">Send an enquiry, confirm the current package and payment instructions, then receive access after payment is verified. You can also pay directly via Paystack on this page.</textarea>
+              <textarea id="faq1a" placeholder="Answer">Send an enquiry, confirm the current package and payment instructions, then receive access after payment is verified. You can also pay directly via Paystack on this page.</textarea>
             </div>
             <div class="form-group">
               <label>FAQ 2 - Question</label>
-              <input type="text" value="Will I get access immediately after paying?" placeholder="Question">
+              <input type="text" id="faq2q" value="Will I get access immediately after paying?" placeholder="Question">
             </div>
             <div class="form-group">
               <label>FAQ 2 - Answer</label>
-              <textarea placeholder="Answer">Access is granted after the administrator confirms your payment. We are working to automate this step through Paystack's payment verification system.</textarea>
+              <textarea id="faq2a" placeholder="Answer">Access is granted after the administrator confirms your payment. We are working to automate this step through Paystack's payment verification system.</textarea>
             </div>
             <div class="form-group">
-              <label>About Text</label>
-              <textarea placeholder="About text">Sir Jay JAMB Services provides focused tutorial and guidance for JAMB candidates. Prepare smart. Practise consistently. Move closer to your admission goal.</textarea>
+              <label>FAQ 3 - Question</label>
+              <input type="text" id="faq3q" value="Does JAMB assistance guarantee admission or a particular score?" placeholder="Question">
+            </div>
+            <div class="form-group">
+              <label>FAQ 3 - Answer</label>
+              <textarea id="faq3a" placeholder="Answer">No. No service can honestly guarantee a JAMB score or admission. We provide guidance and support; results depend on the candidate and official admission decisions.</textarea>
+            </div>
+            <div class="form-group">
+              <label>Footer About Text</label>
+              <textarea id="footerAbout" placeholder="Footer text">Prepare smart. Practise consistently. Move closer to your admission goal.</textarea>
             </div>
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Content</button>
           </form>
         </div>
       </div>
 
-      <!-- ==================== ENQUIRIES SECTION ==================== -->
+      <!-- ==================== ENQUIRIES ==================== -->
       <div class="admin-section" id="section-enquiries">
         <div class="panel">
           <h2>Student Enquiries</h2>
-          <p class="panel-desc">View and manage enquiries from students.</p>
+          <p class="panel-desc">View and manage enquiries from students. This is a live list that updates as enquiries are recorded.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -932,39 +1015,13 @@
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>2026-01-15</td>
-                  <td>John Doe</td>
-                  <td>08012345678</td>
-                  <td>Private Tutorials</td>
-                  <td><span class="badge badge-warning">Pending</span></td>
-                  <td>
-                    <button class="btn btn-sm btn-outline" onclick="markReplied(this)">Mark Replied</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>2026-01-14</td>
-                  <td>Jane Smith</td>
-                  <td>08098765432</td>
-                  <td>JAMB Assistance</td>
-                  <td><span class="badge badge-success">Replied</span></td>
-                  <td>
-                    <button class="btn btn-sm btn-outline" onclick="markReplied(this)">Mark Replied</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td>2026-01-13</td>
-                  <td>Mike Johnson</td>
-                  <td>08055555555</td>
-                  <td>CBT Practice</td>
-                  <td><span class="badge badge-info">New</span></td>
-                  <td>
-                    <button class="btn btn-sm btn-outline" onclick="markReplied(this)">Mark Replied</button>
-                  </td>
-                </tr>
+              <tbody id="enquiriesTable">
+                <tr><td colspan="6" style="text-align: center; color: var(--muted);">No enquiries yet</td></tr>
               </tbody>
             </table>
+          </div>
+          <div class="mt-2">
+            <button class="btn btn-outline btn-sm" onclick="clearEnquiries()"><i class="fas fa-trash"></i> Clear All Enquiries</button>
           </div>
         </div>
       </div>
@@ -972,25 +1029,59 @@
     </main>
   </div>
 
-  <!-- Toast notification -->
+  <!-- Toast -->
   <div class="toast" id="toast">
     <i class="fas fa-check-circle"></i>
     <span id="toastMessage">Settings saved successfully!</span>
   </div>
 
-  <!-- Confirm Modal -->
-  <div class="modal-overlay" id="confirmModal">
-    <div class="modal">
-      <h3 id="modalTitle">Confirm Action</h3>
-      <p id="modalMessage">Are you sure you want to proceed?</p>
-      <div class="modal-actions">
-        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary" id="modalConfirmBtn" onclick="confirmModalAction()">Confirm</button>
-      </div>
-    </div>
-  </div>
-
   <script>
+    // ==================== STRONG PASSWORD ====================
+    // Change this to your desired strong password
+    const ADMIN_PASSWORD = "SirJay@2026!Secure#Admin$JAMB";
+
+    // ==================== AUTHENTICATION ====================
+    let isAuthenticated = false;
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const password = document.getElementById('adminPassword').value;
+
+      if (password === ADMIN_PASSWORD) {
+        isAuthenticated = true;
+        sessionStorage.setItem('adminAuth', 'true');
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminLayout').classList.add('visible');
+        document.getElementById('loginError').classList.remove('show');
+        loadSettings();
+        loadEnquiries();
+        updateDashboardStats();
+        showToast('Welcome back, Admin!');
+      } else {
+        document.getElementById('loginError').classList.add('show');
+        document.getElementById('adminPassword').value = '';
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('adminAuth');
+      isAuthenticated = false;
+      document.getElementById('adminLayout').classList.remove('visible');
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('loginError').classList.remove('show');
+    }
+
+    // Check if already logged in (session)
+    if (sessionStorage.getItem('adminAuth') === 'true') {
+      isAuthenticated = true;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminLayout').classList.add('visible');
+      loadSettings();
+      loadEnquiries();
+      updateDashboardStats();
+    }
+
     // ==================== SECTION NAVIGATION ====================
     const navLinks = document.querySelectorAll('.nav-link');
     const sections = document.querySelectorAll('.admin-section');
@@ -1011,18 +1102,13 @@
         e.preventDefault();
         const sectionId = link.dataset.section;
 
-        // Update active nav
         navLinks.forEach(l => l.classList.remove('active'));
         link.classList.add('active');
 
-        // Show section
         sections.forEach(s => s.classList.remove('active'));
         document.getElementById(`section-${sectionId}`).classList.add('active');
 
-        // Update page title
         pageTitle.textContent = sectionTitles[sectionId] || 'Admin';
-
-        // Close mobile sidebar
         document.getElementById('sidebar').classList.remove('open');
       });
     });
@@ -1037,149 +1123,246 @@
       toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    // ==================== SAVE SETTINGS ====================
+    // ==================== SETTINGS SAVE (PERSISTENT) ====================
     function saveSettings(e, type) {
       e.preventDefault();
-      // In a real app, this would send data to a backend
-      // For now, we simulate saving and show a toast
+      let data = {};
+
+      if (type === 'general') {
+        data = {
+          siteTitle: document.getElementById('siteTitle').value,
+          heroHeadline: document.getElementById('heroHeadline').value,
+          heroSubtext: document.getElementById('heroSubtext').value,
+          promoPrice: document.getElementById('promoPrice').value,
+          showPromo: document.getElementById('showPromo').value
+        };
+        localStorage.setItem('generalSettings', JSON.stringify(data));
+      } else if (type === 'payment') {
+        data = {
+          paystackPublicKey: document.getElementById('paystackPublicKey').value,
+          currency: document.getElementById('currency').value,
+          enablePayments: document.getElementById('enablePayments').value,
+          refPrefix: document.getElementById('refPrefix').value
+        };
+        localStorage.setItem('paymentSettings', JSON.stringify(data));
+      } else if (type === 'contact') {
+        data = {
+          whatsappNumber: document.getElementById('whatsappNumber').value,
+          whatsappNumber2: document.getElementById('whatsappNumber2').value,
+          displayPhone: document.getElementById('displayPhone').value,
+          displayPhone2: document.getElementById('displayPhone2').value,
+          telegramHandle: document.getElementById('telegramHandle').value,
+          telegramLink: document.getElementById('telegramLink').value,
+          whatsappChannel: document.getElementById('whatsappChannel').value,
+          supportEmail: document.getElementById('supportEmail').value
+        };
+        localStorage.setItem('contactSettings', JSON.stringify(data));
+      } else if (type === 'content') {
+        data = {
+          faq1q: document.getElementById('faq1q').value,
+          faq1a: document.getElementById('faq1a').value,
+          faq2q: document.getElementById('faq2q').value,
+          faq2a: document.getElementById('faq2a').value,
+          faq3q: document.getElementById('faq3q').value,
+          faq3a: document.getElementById('faq3a').value,
+          footerAbout: document.getElementById('footerAbout').value
+        };
+        localStorage.setItem('contentSettings', JSON.stringify(data));
+      }
+
       showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} settings saved successfully!`);
     }
 
-    // ==================== EDIT PACKAGE ====================
-    function editPackage(name) {
-      const modal = document.getElementById('confirmModal');
-      document.getElementById('modalTitle').textContent = `Edit ${name}`;
-      document.getElementById('modalMessage').textContent = `You are about to edit the "${name}" package. In a full version, this would open an editing form.`;
-      document.getElementById('modalConfirmBtn').textContent = 'Proceed';
-      document.getElementById('modalConfirmBtn').onclick = () => {
-        closeModal();
-        showToast(`Edit mode for ${name} (demo)`);
-      };
-      modal.style.display = 'flex';
-    }
-
-    // ==================== ADD PACKAGE ====================
-    function addPackage(e) {
-      e.preventDefault();
-      const name = document.getElementById('newPkgName').value;
-      const price = document.getElementById('newPkgPrice').value;
-      if (!name || !price) {
-        showToast('Please fill in package name and price.');
-        return;
-      }
-      showToast(`Package "${name}" added at ₦${price} (demo)`);
-      // Clear form
-      document.getElementById('newPkgName').value = '';
-      document.getElementById('newPkgPrice').value = '';
-      document.getElementById('newPkgDesc').value = '';
-    }
-
-    // ==================== MARK REPLIED ====================
-    function markReplied(btn) {
-      const row = btn.closest('tr');
-      const badge = row.querySelector('.badge');
-      badge.className = 'badge badge-success';
-      badge.textContent = 'Replied';
-      btn.textContent = 'Done';
-      btn.disabled = true;
-      btn.style.opacity = '0.5';
-      showToast('Enquiry marked as replied.');
-    }
-
-    // ==================== MODAL ====================
-    function closeModal() {
-      document.getElementById('confirmModal').style.display = 'none';
-    }
-
-    function confirmModalAction() {
-      // Defined in context
-    }
-
-    // Close modal on overlay click
-    document.getElementById('confirmModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeModal();
-    });
-
-    // ==================== REAL-TIME PREVIEW (Demo) ====================
-    // Update stats based on local storage (demo)
-    function updateStats() {
-      // Simulated stats
-      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
-      if (enquiries.length > 0) {
-        document.getElementById('statEnquiries').textContent = enquiries.length;
-      }
-    }
-    updateStats();
-
-    // ==================== INITIAL LOAD ====================
-    // Load saved settings from localStorage (demo)
+    // ==================== LOAD SETTINGS ====================
     function loadSettings() {
       const general = JSON.parse(localStorage.getItem('generalSettings') || '{}');
       if (general.siteTitle) document.getElementById('siteTitle').value = general.siteTitle;
       if (general.heroHeadline) document.getElementById('heroHeadline').value = general.heroHeadline;
       if (general.heroSubtext) document.getElementById('heroSubtext').value = general.heroSubtext;
       if (general.promoPrice) document.getElementById('promoPrice').value = general.promoPrice;
+      if (general.showPromo) document.getElementById('showPromo').value = general.showPromo;
 
       const payment = JSON.parse(localStorage.getItem('paymentSettings') || '{}');
       if (payment.paystackPublicKey) document.getElementById('paystackPublicKey').value = payment.paystackPublicKey;
+      if (payment.currency) document.getElementById('currency').value = payment.currency;
+      if (payment.enablePayments) document.getElementById('enablePayments').value = payment.enablePayments;
+      if (payment.refPrefix) document.getElementById('refPrefix').value = payment.refPrefix;
 
       const contact = JSON.parse(localStorage.getItem('contactSettings') || '{}');
       if (contact.whatsappNumber) document.getElementById('whatsappNumber').value = contact.whatsappNumber;
+      if (contact.whatsappNumber2) document.getElementById('whatsappNumber2').value = contact.whatsappNumber2;
       if (contact.displayPhone) document.getElementById('displayPhone').value = contact.displayPhone;
+      if (contact.displayPhone2) document.getElementById('displayPhone2').value = contact.displayPhone2;
+      if (contact.telegramHandle) document.getElementById('telegramHandle').value = contact.telegramHandle;
+      if (contact.telegramLink) document.getElementById('telegramLink').value = contact.telegramLink;
+      if (contact.whatsappChannel) document.getElementById('whatsappChannel').value = contact.whatsappChannel;
       if (contact.supportEmail) document.getElementById('supportEmail').value = contact.supportEmail;
+
+      const content = JSON.parse(localStorage.getItem('contentSettings') || '{}');
+      if (content.faq1q) document.getElementById('faq1q').value = content.faq1q;
+      if (content.faq1a) document.getElementById('faq1a').value = content.faq1a;
+      if (content.faq2q) document.getElementById('faq2q').value = content.faq2q;
+      if (content.faq2a) document.getElementById('faq2a').value = content.faq2a;
+      if (content.faq3q) document.getElementById('faq3q').value = content.faq3q;
+      if (content.faq3a) document.getElementById('faq3a').value = content.faq3a;
+      if (content.footerAbout) document.getElementById('footerAbout').value = content.footerAbout;
     }
-    loadSettings();
 
-    // Save to localStorage on form submit (demo)
-    document.getElementById('generalForm').addEventListener('submit', (e) => {
+    // ==================== PACKAGES ====================
+    function addPackage(e) {
       e.preventDefault();
-      const data = {
-        siteTitle: document.getElementById('siteTitle').value,
-        heroHeadline: document.getElementById('heroHeadline').value,
-        heroSubtext: document.getElementById('heroSubtext').value,
-        promoPrice: document.getElementById('promoPrice').value,
-        showPromo: document.getElementById('showPromo').value
-      };
-      localStorage.setItem('generalSettings', JSON.stringify(data));
-      showToast('General settings saved!');
+      const name = document.getElementById('newPkgName').value;
+      const price = document.getElementById('newPkgPrice').value;
+      const desc = document.getElementById('newPkgDesc').value;
+
+      if (!name || !price) {
+        showToast('Please fill in package name and price.');
+        return;
+      }
+
+      const tbody = document.getElementById('packagesTable');
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><strong>${name}</strong></td>
+        <td>₦${parseInt(price).toLocaleString()}</td>
+        <td><span class="badge badge-success">Active</span></td>
+        <td><button class="btn btn-sm btn-outline" onclick="editPackage(this)">Edit</button></td>
+      `;
+      tbody.appendChild(row);
+
+      document.getElementById('newPkgName').value = '';
+      document.getElementById('newPkgPrice').value = '';
+      document.getElementById('newPkgDesc').value = '';
+      showToast(`Package "${name}" added successfully!`);
+    }
+
+    function editPackage(btn) {
+      const row = btn.closest('tr');
+      const name = row.cells[0].innerText;
+      const price = row.cells[1].innerText;
+      const newPrice = prompt(`Enter new price for ${name}:`, price.replace(/[₦,]/g, ''));
+      if (newPrice && !isNaN(newPrice)) {
+        row.cells[1].innerText = `₦${parseInt(newPrice).toLocaleString()}`;
+        showToast(`Price for ${name} updated to ₦${parseInt(newPrice).toLocaleString()}`);
+      }
+    }
+
+    // ==================== ENQUIRIES ====================
+    function loadEnquiries() {
+      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+      const tbody = document.getElementById('enquiriesTable');
+      const recentTbody = document.getElementById('recentEnquiriesTable');
+
+      if (enquiries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--muted);">No enquiries yet</td></tr>';
+        recentTbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--muted);">No enquiries yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      enquiries.forEach((enq, index) => {
+        const row = document.createElement('tr');
+        const statusClass = enq.status === 'replied' ? 'badge-success' : 'badge-warning';
+        const statusText = enq.status === 'replied' ? 'Replied' : 'Pending';
+        row.innerHTML = `
+          <td>${enq.date}</td>
+          <td>${enq.name}</td>
+          <td>${enq.phone}</td>
+          <td>${enq.service}</td>
+          <td><span class="badge ${statusClass}">${statusText}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline" onclick="markReplied(${index})">Mark Replied</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteEnquiry(${index})" style="margin-left: 4px;">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Recent 3 for dashboard
+      recentTbody.innerHTML = '';
+      enquiries.slice(0, 3).forEach(enq => {
+        const statusClass = enq.status === 'replied' ? 'badge-success' : 'badge-warning';
+        const statusText = enq.status === 'replied' ? 'Replied' : 'Pending';
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${enq.name}</td>
+          <td>${enq.service}</td>
+          <td><span class="badge ${statusClass}">${statusText}</span></td>
+        `;
+        recentTbody.appendChild(row);
+      });
+    }
+
+    function markReplied(index) {
+      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+      if (enquiries[index]) {
+        enquiries[index].status = 'replied';
+        localStorage.setItem('enquiries', JSON.stringify(enquiries));
+        loadEnquiries();
+        updateDashboardStats();
+        showToast('Enquiry marked as replied.');
+      }
+    }
+
+    function deleteEnquiry(index) {
+      if (!confirm('Delete this enquiry?')) return;
+      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+      enquiries.splice(index, 1);
+      localStorage.setItem('enquiries', JSON.stringify(enquiries));
+      loadEnquiries();
+      updateDashboardStats();
+      showToast('Enquiry deleted.');
+    }
+
+    function clearEnquiries() {
+      if (!confirm('Clear ALL enquiries? This cannot be undone.')) return;
+      localStorage.removeItem('enquiries');
+      loadEnquiries();
+      updateDashboardStats();
+      showToast('All enquiries cleared.');
+    }
+
+    // ==================== DASHBOARD STATS ====================
+    function updateDashboardStats() {
+      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+      document.getElementById('statEnquiries').textContent = enquiries.length;
+
+      const pending = enquiries.filter(e => e.status !== 'replied').length;
+      document.getElementById('statPending').textContent = pending;
+
+      // Simulated revenue based on replied enquiries
+      const replied = enquiries.filter(e => e.status === 'replied').length;
+      const revenue = replied * 3000;
+      document.getElementById('statRevenue').textContent = `₦${revenue.toLocaleString()}`;
+      document.getElementById('statStudents').textContent = replied;
+    }
+
+    // ==================== RECORD ENQUIRY FROM MAIN SITE ====================
+    // This function can be called from the main website to save an enquiry
+    window.recordEnquiry = function(name, phone, service) {
+      const enquiries = JSON.parse(localStorage.getItem('enquiries') || '[]');
+      enquiries.unshift({
+        date: new Date().toISOString().split('T')[0],
+        name: name,
+        phone: phone,
+        service: service,
+        status: 'pending'
+      });
+      localStorage.setItem('enquiries', JSON.stringify(enquiries));
+      loadEnquiries();
+      updateDashboardStats();
+    };
+
+    // ==================== INITIAL LOAD ====================
+    // Listen for storage changes from other tabs (main site recording enquiries)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'enquiries') {
+        loadEnquiries();
+        updateDashboardStats();
+      }
     });
 
-    document.getElementById('paymentForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const data = {
-        paystackPublicKey: document.getElementById('paystackPublicKey').value,
-        paystackSecretKey: document.getElementById('paystackSecretKey').value,
-        currency: document.getElementById('currency').value,
-        enablePayments: document.getElementById('enablePayments').value
-      };
-      localStorage.setItem('paymentSettings', JSON.stringify(data));
-      showToast('Payment settings saved!');
-    });
-
-    document.getElementById('contactForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const data = {
-        whatsappNumber: document.getElementById('whatsappNumber').value,
-        displayPhone: document.getElementById('displayPhone').value,
-        supportEmail: document.getElementById('supportEmail').value,
-        address: document.getElementById('address').value
-      };
-      localStorage.setItem('contactSettings', JSON.stringify(data));
-      showToast('Contact details saved!');
-    });
-
-    document.getElementById('contentForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      showToast('Content saved! (demo)');
-    });
-
-    // ==================== LOGOUT ====================
-    // Simple demo logout
-    document.querySelector('.sidebar-footer a')?.addEventListener('click', (e) => {
-      // Just open the main site in new tab
-    });
-
-    console.log('Admin Panel loaded. Use the sidebar to navigate. Settings are saved locally (demo).');
+    console.log('Admin Panel ready. Password is set in the script.');
   </script>
 </body>
 </html>
