@@ -1016,6 +1016,96 @@
 
     let siteSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
     let sitePackages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+    let analyticsSessionId = '';
+
+    // ==================== WEBSITE TRAFFIC ANALYTICS ====================
+    function getAnalyticsSessionId() {
+      if (analyticsSessionId) return analyticsSessionId;
+      try {
+        const stored = sessionStorage.getItem('sj_analytics_session');
+        if (stored) {
+          analyticsSessionId = stored;
+          return analyticsSessionId;
+        }
+        analyticsSessionId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+          ? window.crypto.randomUUID()
+          : `s_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        sessionStorage.setItem('sj_analytics_session', analyticsSessionId);
+      } catch (error) {
+        if (!analyticsSessionId) {
+          analyticsSessionId = `s_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        }
+      }
+      return analyticsSessionId;
+    }
+
+    function trackEvent(type, data = {}) {
+      try {
+        const payload = {
+          type,
+          sessionId: getAnalyticsSessionId(),
+          path: data.path || (window.location.pathname || '/'),
+          referrer: data.referrer !== undefined ? data.referrer : (document.referrer || ''),
+          title: data.title !== undefined ? data.title : (document.title || ''),
+          label: data.label || '',
+          newSession: Boolean(data.newSession)
+        };
+        const body = JSON.stringify(payload);
+        if (navigator.sendBeacon) {
+          const blob = new Blob([body], { type: 'application/json' });
+          if (navigator.sendBeacon('/api/analytics', blob)) return;
+        }
+        fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          keepalive: true
+        }).catch(() => {});
+      } catch (error) {
+        // Analytics should never break the page.
+      }
+    }
+
+    function initAnalyticsTracking() {
+      let isNewSession = true;
+      try {
+        if (sessionStorage.getItem('sj_analytics_seen')) {
+          isNewSession = false;
+        } else {
+          sessionStorage.setItem('sj_analytics_seen', '1');
+        }
+      } catch (error) {
+        // If sessionStorage is unavailable, treat each page load as a new session.
+      }
+
+      trackEvent('pageview', { newSession: isNewSession });
+      trackEvent('heartbeat');
+
+      setInterval(() => {
+        if (!document.hidden) trackEvent('heartbeat');
+      }, 45000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) trackEvent('heartbeat');
+      });
+
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest && event.target.closest('a[href]');
+        if (link) {
+          const href = link.getAttribute('href') || '';
+          const isExternal = /^(https?:|mailto:|tel:)/i.test(href) && !href.startsWith(window.location.origin);
+          if (isExternal) {
+            let label = 'external_link';
+            if (href.includes('wa.me') || href.includes('whatsapp.com')) label = 'whatsapp_click';
+            else if (href.includes('t.me')) label = 'telegram_click';
+            else if (href.startsWith('mailto:')) label = 'email_click';
+            trackEvent('click', { label });
+          }
+        }
+        const payButton = event.target.closest && event.target.closest('button[data-action="pay"]');
+        if (payButton) trackEvent('click', { label: 'pay_now_click' });
+      });
+    }
 
     function escapeHtml(value) {
       return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, (char) => ({
@@ -1253,7 +1343,14 @@
       fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: n, phone: p, service: s, message: m }),
+        body: JSON.stringify({
+          name: n,
+          phone: p,
+          service: s,
+          message: m,
+          sessionId: getAnalyticsSessionId(),
+          path: window.location.pathname || '/'
+        }),
         keepalive: true
       }).catch((error) => console.warn('Could not save enquiry:', error));
 
@@ -1339,6 +1436,7 @@
     });
 
     loadSiteData();
+    initAnalyticsTracking();
   </script>
 </body>
 </html>

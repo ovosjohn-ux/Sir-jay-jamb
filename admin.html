@@ -551,6 +551,111 @@
       color: #fecaca;
     }
 
+    /* Traffic analytics */
+    .traffic-chart {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      min-height: 240px;
+      padding: 8px 2px 0;
+    }
+
+    .traffic-day {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .traffic-day-counts {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .traffic-day-counts .views-count {
+      color: var(--blue);
+    }
+
+    .traffic-day-counts .visits-count {
+      color: #b45309;
+    }
+
+    .traffic-bars {
+      flex: 1;
+      width: 100%;
+      min-height: 150px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .traffic-bar {
+      width: 40%;
+      max-width: 26px;
+      min-height: 3px;
+      border-radius: 6px 6px 2px 2px;
+      background: var(--blue-light);
+      transition: height 0.3s ease;
+    }
+
+    .traffic-bar.visits {
+      background: var(--gold);
+    }
+
+    .traffic-day-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .traffic-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .traffic-legend .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 640px) {
+      .traffic-chart {
+        gap: 4px;
+      }
+
+      .traffic-day-counts {
+        font-size: 0.58rem;
+      }
+
+      .traffic-day-label {
+        font-size: 0.62rem;
+      }
+    }
+
     /* Section visibility */
     .admin-section {
       display: none;
@@ -677,6 +782,9 @@
         <a href="#" class="nav-link active" data-section="dashboard">
           <i class="fas fa-chart-pie"></i> Dashboard
         </a>
+        <a href="#" class="nav-link" data-section="traffic">
+          <i class="fas fa-chart-line"></i> Traffic & Activity
+        </a>
         <a href="#" class="nav-link" data-section="general">
           <i class="fas fa-cog"></i> General Settings
         </a>
@@ -749,6 +857,20 @@
               <p>Pending Payments</p>
             </div>
           </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #dcfce7; color: #16a34a;"><i class="fas fa-signal"></i></div>
+            <div class="stat-info">
+              <h3 id="statOnline">0</h3>
+              <p>Visitors Online Now</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #fef3c7; color: #d97706;"><i class="fas fa-eye"></i></div>
+            <div class="stat-info">
+              <h3 id="statPageviews">0</h3>
+              <p>Pageviews Today</p>
+            </div>
+          </div>
         </div>
 
         <div class="panel">
@@ -783,6 +905,101 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TRAFFIC & ACTIVITY ==================== -->
+      <div class="admin-section" id="section-traffic">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #dcfce7; color: #16a34a;"><i class="fas fa-signal"></i></div>
+            <div class="stat-info">
+              <h3 id="trafficOnline">0</h3>
+              <p>Online Now</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-eye"></i></div>
+            <div class="stat-info">
+              <h3 id="trafficTodayViews">0</h3>
+              <p>Pageviews Today</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #fef3c7; color: #d97706;"><i class="fas fa-user-check"></i></div>
+            <div class="stat-info">
+              <h3 id="trafficTodayVisits">0</h3>
+              <p>Visits Today</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #fce7f3; color: #be185d;"><i class="fas fa-bolt"></i></div>
+            <div class="stat-info">
+              <h3 id="trafficTodayEvents">0</h3>
+              <p>Interactions Today</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+            <div class="stat-info">
+              <h3 id="trafficTotalViews">0</h3>
+              <p>Total Pageviews</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #e0f2fe; color: #0369a1;"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <h3 id="trafficTotalVisits">0</h3>
+              <p>Total Visits</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="flex items-center justify-between flex-wrap gap-1" style="margin-bottom: 8px;">
+            <div>
+              <h2 style="margin-bottom: 4px;">Website Traffic — Last 7 Days</h2>
+              <p class="panel-desc" style="margin-bottom: 0;">Daily pageviews and visits to the main website. <span id="trafficUpdated"></span></p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="loadAnalytics()"><i class="fas fa-sync-alt"></i> Refresh</button>
+          </div>
+          <div class="traffic-chart" id="trafficChart">
+            <div style="width: 100%; text-align: center; color: var(--muted); font-size: 0.9rem; align-self: center;">Loading traffic…</div>
+          </div>
+          <div class="traffic-legend">
+            <span><span class="dot" style="background: var(--blue-light);"></span>Pageviews</span>
+            <span><span class="dot" style="background: var(--gold);"></span>Visits (unique sessions)</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Top Pages</h2>
+          <p class="panel-desc">Most visited pages on the main website.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Page</th><th>Title</th><th>Pageviews</th></tr>
+              </thead>
+              <tbody id="topPagesTable">
+                <tr><td colspan="3" style="text-align: center; color: var(--muted);">No traffic recorded yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Recent Activity</h2>
+          <p class="panel-desc">Latest visits and interactions (WhatsApp clicks, payment clicks, enquiries) on the main website.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Activity</th><th>Page</th><th>Details</th></tr>
+              </thead>
+              <tbody id="activityTable">
+                <tr><td colspan="4" style="text-align: center; color: var(--muted);">No activity recorded yet</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1049,6 +1266,7 @@
     let enquiriesCache = [];
     let packagesCache = [];
     let settingsCache = {};
+    let analyticsCache = null;
     let toastTimeout;
 
     function esc(value) {
@@ -1100,6 +1318,11 @@
     function setValue(id, value) {
       const el = document.getElementById(id);
       if (el && value !== undefined && value !== null) el.value = value;
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value === undefined || value === null ? '' : String(value);
     }
 
     // ==================== AUTHENTICATION ====================
@@ -1161,7 +1384,7 @@
     }
 
     async function initAdmin() {
-      await Promise.all([loadSettings(), loadPackages(), loadEnquiries()]);
+      await Promise.all([loadSettings(), loadPackages(), loadEnquiries(), loadAnalytics()]);
       updateDashboardStats();
     }
 
@@ -1172,6 +1395,7 @@
 
     const sectionTitles = {
       dashboard: 'Dashboard',
+      traffic: 'Traffic & Activity',
       general: 'General Settings',
       tutorials: 'Tutorials & Pricing',
       payments: 'Payment Settings',
@@ -1196,6 +1420,9 @@
 
         if (sectionId === 'enquiries' || sectionId === 'dashboard') {
           loadEnquiries();
+        }
+        if (sectionId === 'traffic' || sectionId === 'dashboard') {
+          loadAnalytics();
         }
       });
     });
@@ -1525,6 +1752,135 @@
       }
     }
 
+    // ==================== TRAFFIC ANALYTICS ====================
+    async function loadAnalytics() {
+      if (!document.getElementById('adminLayout').classList.contains('visible')) return;
+      try {
+        analyticsCache = await api('/api/analytics');
+        renderAnalytics();
+      } catch (error) {
+        showToast(error.message || 'Could not load traffic analytics.', true);
+      }
+    }
+
+    function formatActivityTime(timestamp) {
+      if (!timestamp) return '';
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) return String(timestamp);
+      return date.toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatDayLabel(dateString) {
+      const date = new Date(`${dateString}T00:00:00Z`);
+      if (Number.isNaN(date.getTime())) return dateString;
+      return date.toLocaleDateString([], { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+    }
+
+    function describeActivity(item) {
+      if (!item) return '';
+      if (item.type === 'pageview') return 'Page view';
+      if (item.type === 'click') {
+        const label = item.label ? String(item.label).replace(/_/g, ' ') : 'link';
+        return `Click — ${label}`;
+      }
+      if (item.type === 'enquiry') {
+        return item.label ? `Enquiry — ${item.label}` : 'Enquiry submitted';
+      }
+      return String(item.type || 'Activity');
+    }
+
+    function activityBadge(item) {
+      if (item.type === 'enquiry') return '<span class="badge badge-success">Enquiry</span>';
+      if (item.type === 'click') return '<span class="badge badge-warning">Interaction</span>';
+      return '<span class="badge badge-info">Visit</span>';
+    }
+
+    function renderAnalytics() {
+      const data = analyticsCache || {};
+      const totals = data.totals || {};
+      const today = data.today || {};
+
+      setText('trafficOnline', data.activeNow || 0);
+      setText('trafficTodayViews', today.pageviews || 0);
+      setText('trafficTodayVisits', today.visits || 0);
+      setText('trafficTodayEvents', today.events || 0);
+      setText('trafficTotalViews', totals.pageviews || 0);
+      setText('trafficTotalVisits', totals.visits || 0);
+      setText('statOnline', data.activeNow || 0);
+      setText('statPageviews', today.pageviews || 0);
+
+      const updatedEl = document.getElementById('trafficUpdated');
+      if (updatedEl && data.generatedAt) {
+        updatedEl.textContent = `Updated ${formatActivityTime(data.generatedAt)}`;
+      }
+
+      // 7-day traffic chart
+      const chart = document.getElementById('trafficChart');
+      if (chart) {
+        const days = Array.isArray(data.days) ? data.days : [];
+        const maxValue = Math.max(
+          1,
+          ...days.map((day) => Math.max(Number(day.pageviews) || 0, Number(day.visits) || 0))
+        );
+        chart.innerHTML = days.map((day) => {
+          const views = Number(day.pageviews) || 0;
+          const visits = Number(day.visits) || 0;
+          const viewsHeight = Math.max(2, Math.round((views / maxValue) * 100));
+          const visitsHeight = Math.max(2, Math.round((visits / maxValue) * 100));
+          return `
+            <div class="traffic-day">
+              <div class="traffic-day-counts">
+                <span class="views-count" title="Pageviews">${views}</span>
+                <span class="visits-count" title="Visits">${visits}</span>
+              </div>
+              <div class="traffic-bars">
+                <div class="traffic-bar" style="height: ${viewsHeight}%;" title="${views} pageviews"></div>
+                <div class="traffic-bar visits" style="height: ${visitsHeight}%;" title="${visits} visits"></div>
+              </div>
+              <div class="traffic-day-label">${esc(formatDayLabel(day.date))}</div>
+            </div>`;
+        }).join('');
+      }
+
+      // Top pages
+      const pagesTable = document.getElementById('topPagesTable');
+      if (pagesTable) {
+        const pages = Array.isArray(data.pages) ? data.pages : [];
+        if (!pages.length) {
+          pagesTable.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--muted);">No traffic recorded yet</td></tr>';
+        } else {
+          pagesTable.innerHTML = pages.map((page) => `
+            <tr>
+              <td><strong>${esc(page.path)}</strong></td>
+              <td>${esc(page.title || page.path)}</td>
+              <td>${Number(page.pageviews) || 0}</td>
+            </tr>`).join('');
+        }
+      }
+
+      // Recent activity
+      const activityTable = document.getElementById('activityTable');
+      if (activityTable) {
+        const recent = Array.isArray(data.recent) ? data.recent : [];
+        if (!recent.length) {
+          activityTable.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--muted);">No activity recorded yet</td></tr>';
+        } else {
+          activityTable.innerHTML = recent.map((item) => `
+            <tr>
+              <td style="white-space: nowrap;">${esc(formatActivityTime(item.timestamp))}</td>
+              <td>${activityBadge(item)} ${esc(describeActivity(item))}</td>
+              <td>${esc(item.path || '/')}</td>
+              <td>${esc(item.label || item.title || item.referrer || '—')}</td>
+            </tr>`).join('');
+        }
+      }
+    }
+
     // ==================== DASHBOARD STATS ====================
     function updateDashboardStats() {
       document.getElementById('statEnquiries').textContent = enquiriesCache.length;
@@ -1545,6 +1901,7 @@
     setInterval(() => {
       if (!document.hidden && document.getElementById('adminLayout').classList.contains('visible')) {
         loadEnquiries();
+        loadAnalytics();
       }
     }, 30000);
 

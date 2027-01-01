@@ -7,4 +7,4 @@ node_modules/
 *.log
 
 # local dev data store
-data/store.json
+data/

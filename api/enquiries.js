@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { getStore, saveStore } = require('./_lib/store');
+const { recordEvent } = require('./_lib/analytics');
 const { isAuthenticated } = require('./_lib/auth');
 const {
   sendJson,
@@ -54,6 +55,19 @@ module.exports = async (req, res) => {
         store.enquiries = store.enquiries.slice(0, MAX_ENQUIRIES);
       }
       await saveStore(store);
+
+      // Also record the enquiry in website activity analytics.
+      try {
+        await recordEvent({
+          type: 'enquiry',
+          sessionId: cleanText(body.sessionId, 80),
+          path: cleanText(body.path, 200) || '/',
+          label: service,
+        });
+      } catch (error) {
+        console.error('Could not record enquiry analytics:', error);
+      }
+
       return sendJson(res, 201, { ok: true, enquiry });
     }
 

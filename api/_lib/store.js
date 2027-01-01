@@ -2,9 +2,17 @@ const fs = require('fs/promises');
 const path = require('path');
 const { DEFAULT_STORE } = require('./defaults');
 
-const STORE_KEY = 'sirjay:store:v1';
-const BLOB_PATHNAME = 'sirjay/store.json';
-const LOCAL_FILE = path.join(process.cwd(), 'data', 'store.json');
+const STORE_DOC = {
+  key: 'sirjay:store:v1',
+  blobPathname: 'sirjay/store.json',
+  localFile: path.join(process.cwd(), 'data', 'store.json'),
+};
+
+const ANALYTICS_DOC = {
+  key: 'sirjay:analytics:v1',
+  blobPathname: 'sirjay/analytics.json',
+  localFile: path.join(process.cwd(), 'data', 'analytics.json'),
+};
 
 class StorageConfigError extends Error {
   constructor(message) {
@@ -74,6 +82,33 @@ function mergeStore(raw) {
   return base;
 }
 
+function createEmptyAnalytics() {
+  return {
+    totals: { pageviews: 0, visits: 0, events: 0 },
+    daily: {},
+    pages: {},
+    activeSessions: {},
+    recent: [],
+    updatedAt: null,
+  };
+}
+
+function mergeAnalytics(raw) {
+  const base = createEmptyAnalytics();
+  if (!raw || typeof raw !== 'object') return base;
+  if (raw.totals && typeof raw.totals === 'object') {
+    base.totals = { ...base.totals, ...raw.totals };
+  }
+  if (raw.daily && typeof raw.daily === 'object') base.daily = raw.daily;
+  if (raw.pages && typeof raw.pages === 'object') base.pages = raw.pages;
+  if (raw.activeSessions && typeof raw.activeSessions === 'object') {
+    base.activeSessions = raw.activeSessions;
+  }
+  if (Array.isArray(raw.recent)) base.recent = raw.recent;
+  base.updatedAt = raw.updatedAt || null;
+  return base;
+}
+
 async function upstashCommand(config, command) {
   const response = await fetch(config.url, {
     method: 'POST',
@@ -94,8 +129,8 @@ async function upstashCommand(config, command) {
   return data ? data.result : null;
 }
 
-async function readUpstash(config) {
-  const result = await upstashCommand(config, ['GET', STORE_KEY]);
+async function readUpstash(config, key) {
+  const result = await upstashCommand(config, ['GET', key]);
   if (result === null || result === undefined || result === '') return null;
   if (typeof result === 'string') {
     try {
@@ -107,22 +142,18 @@ async function readUpstash(config) {
   return result;
 }
 
-async function writeUpstash(config, store) {
-  const result = await upstashCommand(config, [
-    'SET',
-    STORE_KEY,
-    JSON.stringify(store),
-  ]);
+async function writeUpstash(config, key, value) {
+  const result = await upstashCommand(config, ['SET', key, JSON.stringify(value)]);
   if (result !== 'OK') {
     throw new Error('Upstash write was not acknowledged');
   }
 }
 
-async function readBlob() {
+async function readBlob(blobPathname) {
   const { list } = await import('@vercel/blob');
   const token = getBlobToken();
-  const { blobs } = await list({ prefix: BLOB_PATHNAME, token });
-  const blob = blobs.find((item) => item.pathname === BLOB_PATHNAME);
+  const { blobs } = await list({ prefix: blobPathname, token });
+  const blob = blobs.find((item) => item.pathname === blobPathname);
   if (!blob) return null;
   const response = await fetch(`${blob.url}?t=${Date.now()}`, { cache: 'no-store' });
   if (!response.ok) {
@@ -135,9 +166,9 @@ async function readBlob() {
   }
 }
 
-async function writeBlob(store) {
+async function writeBlob(blobPathname, value) {
   const { put } = await import('@vercel/blob');
-  await put(BLOB_PATHNAME, JSON.stringify(store), {
+  await put(blobPathname, JSON.stringify(value), {
     access: 'public',
     addRandomSuffix: false,
     allowOverwrite: true,
@@ -146,9 +177,9 @@ async function writeBlob(store) {
   });
 }
 
-async function readLocal() {
+async function readLocal(localFile) {
   try {
-    const text = await fs.readFile(LOCAL_FILE, 'utf8');
+    const text = await fs.readFile(localFile, 'utf8');
     return JSON.parse(text);
   } catch (error) {
     if (error && error.code === 'ENOENT') return null;
@@ -156,37 +187,47 @@ async function readLocal() {
   }
 }
 
-async function writeLocal(store) {
-  await fs.mkdir(path.dirname(LOCAL_FILE), { recursive: true });
-  await fs.writeFile(LOCAL_FILE, `${JSON.stringify(store, null, 2)}\n`, 'utf8');
+async function writeLocal(localFile, value) {
+  await fs.mkdir(path.dirname(localFile), { recursive: true });
+  await fs.writeFile(localFile, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
 
-async function readRaw() {
+async function readRaw(doc) {
   const mode = getStorageMode();
-  if (mode === 'upstash') return readUpstash(getUpstashConfig());
-  if (mode === 'blob') return readBlob();
-  if (mode === 'local') return readLocal();
+  if (mode === 'upstash') return readUpstash(getUpstashConfig(), doc.key);
+  if (mode === 'blob') return readBlob(doc.blobPathname);
+  if (mode === 'local') return readLocal(doc.localFile);
   return null;
 }
 
-async function writeRaw(store) {
+async function writeRaw(doc, value) {
   const mode = getStorageMode();
-  if (mode === 'upstash') return writeUpstash(getUpstashConfig(), store);
-  if (mode === 'blob') return writeBlob(store);
-  if (mode === 'local') return writeLocal(store);
+  if (mode === 'upstash') return writeUpstash(getUpstashConfig(), doc.key, value);
+  if (mode === 'blob') return writeBlob(doc.blobPathname, value);
+  if (mode === 'local') return writeLocal(doc.localFile, value);
   throw new StorageConfigError(
     'Persistent storage is not configured. Add an Upstash Redis (or Vercel Blob) store to your Vercel project and redeploy.'
   );
 }
 
 async function getStore() {
-  const raw = await readRaw();
+  const raw = await readRaw(STORE_DOC);
   return mergeStore(raw);
 }
 
 async function saveStore(store) {
-  await writeRaw(store);
+  await writeRaw(STORE_DOC, store);
   return store;
+}
+
+async function getAnalytics() {
+  const raw = await readRaw(ANALYTICS_DOC);
+  return mergeAnalytics(raw);
+}
+
+async function saveAnalytics(analytics) {
+  await writeRaw(ANALYTICS_DOC, analytics);
+  return analytics;
 }
 
 module.exports = {
@@ -195,4 +236,8 @@ module.exports = {
   getStore,
   saveStore,
   mergeStore,
+  getAnalytics,
+  saveAnalytics,
+  createEmptyAnalytics,
+  mergeAnalytics,
 };

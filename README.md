@@ -17,6 +17,10 @@ Everything the admin changes (general settings, prices/packages, payment setting
 - Enquiry forms save to `/api/enquiries` (and still open WhatsApp as before).
 - Admin can add/edit/delete packages, mark enquiries as replied, delete or clear enquiries.
 - Secure Paystack public key, currency, payment toggle and reference prefix controlled from the admin panel.
+- Website traffic & activity analytics in the admin panel:
+  - Online visitors right now (heartbeat-based, 5-minute window), pageviews/visits today, interactions today, totals.
+  - Last 7 days pageviews/visits chart, top pages, and recent activity feed (page views, WhatsApp/Telegram/email clicks, payment button clicks, enquiries).
+  - Anonymous only: uses a random session ID in the browser session, no IP addresses or personal data are stored.
 
 ## Local development
 
@@ -100,6 +104,8 @@ Go to `https://your-project.vercel.app/admin.html` (or `/admin`), log in with `A
 | `/api/enquiries` | `GET` | Admin | List all enquiries. |
 | `/api/enquiries` | `PATCH` | Admin | Update status: `{ id, status: 'replied' \| 'pending' }`. |
 | `/api/enquiries` | `DELETE` | Admin | Delete one (`?id=...`) or clear all (`?all=true`). |
+| `/api/analytics` | `POST` | Public | Track a website event: `{ type: 'pageview' \| 'heartbeat' \| 'click' \| 'enquiry', sessionId, path, ... }`. |
+| `/api/analytics` | `GET` | Admin | Traffic summary: totals, today, online now, last 7 days, top pages, recent activity. |
 | `/api/auth` | `GET` | Public | Session check: `{ authenticated }`. |
 | `/api/auth` | `POST` | Public | Login/logout: `{ action: 'login', password }` or `{ action: 'logout' }`. |
 
@@ -107,4 +113,5 @@ Go to `https://your-project.vercel.app/admin.html` (or `/admin`), log in with `A
 
 - The admin **Promo Price** field stays in sync with the first priced tutorial package, so both controls update the same package price shown on the website.
 - If storage is not configured on Vercel, public pages still load defaults and admin login works, but saving changes returns a clear "storage not configured" message — add Upstash Redis or Vercel Blob and redeploy.
+- Analytics are stored under a separate document/key (`sirjay:analytics:v1` / `sirjay/analytics.json`) from settings & enquiries, so pageview tracking works without affecting site settings. Analytics tracking fails silently on the public site if storage is unavailable.
 - To change the default password fallback for local development, edit `DEFAULT_ADMIN_PASSWORD` in `api/_lib/defaults.js`, or simply set `ADMIN_PASSWORD` in `.env` / Vercel.
